@@ -87,7 +87,7 @@ const TopNav: React.FC = () => {
       {/* Toolbar Options (Theme Toggle & Account Menu) */}
       <div className="flex items-center gap-4">
         {/* Onboarding Incomplete Action Button */}
-        {user && !user.is_onboarded && (
+        {user && !user.is_onboarded && ["DONOR", "WAREHOUSE_ADMIN", "RECYCLER", "ZONE_MANAGER", "COLLECTOR"].some((r) => user.roles?.includes(r)) && (
           <Link
             to="/onboarding"
             className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-500 px-3 py-1.5 text-xs font-bold transition-all shadow-sm select-none"
@@ -135,8 +135,8 @@ const TopNav: React.FC = () => {
               className="flex items-center gap-2.5 rounded-full border border-border/40 bg-muted/20 p-1 pr-3 hover:bg-muted/50 transition-all select-none cursor-pointer"
             >
               <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-primary to-blue-400 text-white flex items-center justify-center font-bold text-xs uppercase shadow-md shadow-primary/10">
-                {user.first_name.charAt(0)}
-                {user.last_name.charAt(0)}
+                {user.first_name ? user.first_name.charAt(0) : ""}
+                {user.last_name ? user.last_name.charAt(0) : ""}
               </div>
               <span className="hidden sm:inline text-xs font-semibold max-w-[100px] truncate text-foreground/80">
                 {user.first_name}

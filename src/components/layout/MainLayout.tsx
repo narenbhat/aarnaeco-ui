@@ -21,7 +21,7 @@ const MainLayout: React.FC = () => {
         }`}
       >
         {/* Onboarding Alert Banner */}
-        {user && !user.is_onboarded && (
+        {user && !user.is_onboarded && ["DONOR", "WAREHOUSE_ADMIN", "RECYCLER", "ZONE_MANAGER", "COLLECTOR"].some((r) => user.roles?.includes(r)) && (
           <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2 text-xs flex justify-between items-center text-amber-600 dark:text-amber-500 select-none shrink-0">
             <span className="flex items-center gap-1.5 font-medium">
               <span className="h-2 w-2 rounded-full bg-amber-500 animate-ping" />

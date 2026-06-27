@@ -461,8 +461,8 @@ const Sidebar: React.FC = () => {
           <div className="p-4 border-t border-border/50 bg-muted/10">
             <div className="flex items-center gap-3 rounded-xl border bg-muted/20 p-2.5 shadow-sm">
               <div className="h-9 w-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm uppercase shadow-sm">
-                {user.first_name.charAt(0)}
-                {user.last_name.charAt(0)}
+                {user.first_name ? user.first_name.charAt(0) : ""}
+                {user.last_name ? user.last_name.charAt(0) : ""}
               </div>
               <div className="flex flex-col min-w-0">
                 <span className="text-xs font-bold text-foreground truncate leading-normal">
