@@ -204,6 +204,12 @@ const Sidebar: React.FC = () => {
       permissions: ["MONITOR_ZONE_PERFORMANCE"],
     },
     {
+      name: "Zone Donors",
+      path: "/zone/donors",
+      icon: Users,
+      permissions: ["MONITOR_ZONE_PERFORMANCE"],
+    },
+    {
       name: "Zone Requests",
       path: "/zone/requests",
       icon: FileSpreadsheet,

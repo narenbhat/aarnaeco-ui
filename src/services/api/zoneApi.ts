@@ -11,6 +11,14 @@ export const zoneApi = apiSlice.injectEndpoints({
       }),
       providesTags: ["Users"],
     }),
+    getZoneDonors: builder.query<APIResponse<any[]>, { zone_id?: string } | void>({
+      query: (params) => ({
+        url: "/zone/donors",
+        method: "GET",
+        params: params || undefined,
+      }),
+      providesTags: ["Users"],
+    }),
     reviewCollectorKYC: builder.mutation<APIResponse<any>, { id: string; action: string; reason?: string }>({
       query: ({ id, ...data }) => ({
         url: `/zone/collectors/${id}/kyc`,
@@ -135,6 +143,7 @@ export const zoneApi = apiSlice.injectEndpoints({
 
 export const {
   useGetZoneCollectorsQuery,
+  useGetZoneDonorsQuery,
   useReviewCollectorKYCMutation,
   useAssignCollectorZoneMutation,
   useIssueCollectorWarningMutation,

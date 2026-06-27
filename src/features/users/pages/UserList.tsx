@@ -197,10 +197,10 @@ const UserList: React.FC = () => {
   };
 
   const createRoles = createForm.watch("roles") || [];
-  const showCreateZones = createRoles.includes("ZONE_MANAGER") || createRoles.includes("COLLECTOR");
+  const showCreateZones = createRoles.includes("ZONE_MANAGER") || createRoles.includes("COLLECTOR") || createRoles.includes("DONOR");
 
   const editRoles = editForm.watch("roles") || [];
-  const showEditZones = editRoles.includes("ZONE_MANAGER") || editRoles.includes("COLLECTOR");
+  const showEditZones = editRoles.includes("ZONE_MANAGER") || editRoles.includes("COLLECTOR") || editRoles.includes("DONOR");
 
   const usersList = usersData?.data?.users || [];
   const totalUsers = usersData?.data?.total || 0;

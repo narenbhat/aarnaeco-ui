@@ -28,6 +28,7 @@ const Suspended = lazy(() => import("../../pages/Suspended"));
 
 // Zone Manager Pages
 const Collectors = lazy(() => import("../../features/zone/pages/Collectors"));
+const Donors = lazy(() => import("../../features/zone/pages/Donors"));
 const Disputes = lazy(() => import("../../features/zone/pages/Disputes"));
 const DisputeDetailZone = lazy(() => import("../../features/zone/pages/DisputeDetail"));
 const AnalyticsZone = lazy(() => import("../../features/zone/pages/Analytics"));
@@ -233,6 +234,7 @@ export const AppRouter = () => {
               {/* Zone Manager features */}
               <Route element={<PermissionGuard allowedPermissions={["MONITOR_ZONE_PERFORMANCE"]} />}>
                 <Route path="/zone/collectors" element={<Collectors />} />
+                <Route path="/zone/donors" element={<Donors />} />
                 <Route path="/zone/requests" element={<RequestsZone />} />
                 <Route path="/zone/compliance" element={<Compliance />} />
               </Route>
