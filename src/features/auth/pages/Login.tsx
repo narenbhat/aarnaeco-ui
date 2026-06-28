@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router";
 import { useDispatch } from "react-redux";
 import { useForm } from "react-hook-form";
@@ -7,7 +7,7 @@ import * as zod from "zod";
 import { useLoginMutation } from "../../../services/api/authApi";
 import { setCredentials } from "../../../app/store/authSlice";
 import logoImg from "../../../assets/aarnaeco-logo.png";
-import { Eye, EyeOff, AlertCircle, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, ArrowRight, Recycle, BarChart3, ShieldCheck, Leaf } from "lucide-react";
 import { toast } from "sonner";
 
 const loginSchema = zod.object({
@@ -18,21 +18,12 @@ const loginSchema = zod.object({
 
 type LoginFormInputs = zod.infer<typeof loginSchema>;
 
-/* ─── Animated stat counter ─── */
-function Counter({ end, suffix = "" }: { end: number; suffix?: string }) {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    let start = 0;
-    const step = end / 60;
-    const timer = setInterval(() => {
-      start += step;
-      if (start >= end) { setCount(end); clearInterval(timer); }
-      else setCount(Math.floor(start));
-    }, 24);
-    return () => clearInterval(timer);
-  }, [end]);
-  return <>{count.toLocaleString("en-IN")}{suffix}</>;
-}
+const FEATURES = [
+  { icon: Recycle,      label: "Circular Economy Tracking" },
+  { icon: BarChart3,    label: "Real-Time Supply Analytics" },
+  { icon: ShieldCheck,  label: "FSSAI & SPCB Compliance" },
+  { icon: Leaf,         label: "Verified Carbon Impact" },
+];
 
 const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -190,42 +181,26 @@ const Login: React.FC = () => {
             </p>
           </div>
 
-          {/* Live stats */}
-          <div className="fade-up-2 grid grid-cols-2 gap-4">
-            {[
-              { label: "Litres Collected", end: 2185420, suffix: "+" },
-              { label: "Active Partners", end: 537, suffix: "" },
-              { label: "CO₂ Prevented (kg)", end: 524501, suffix: "+" },
-              { label: "Cities Live", end: 14, suffix: "" },
-            ].map(({ label, end, suffix }) => (
-              <div key={label} style={{
-                background:"rgba(255,255,255,0.03)",border:"1px solid rgba(255,255,255,0.07)",
-                borderRadius:14,padding:"16px 18px"
+          {/* Feature pills */}
+          <div className="fade-up-2 flex flex-col gap-2.5">
+            {FEATURES.map(({ icon: Icon, label }) => (
+              <div key={label} className="flex items-center gap-3" style={{
+                padding:"12px 16px",
+                background:"rgba(255,255,255,0.03)",
+                border:"1px solid rgba(255,255,255,0.07)",
+                borderRadius:12,
               }}>
-                <p className="text-[22px] font-extrabold text-white font-mono">
-                  <Counter end={end} suffix={suffix} />
-                </p>
-                <p className="text-[11px] text-white/30 mt-1 font-medium">{label}</p>
+                <div style={{
+                  width:30,height:30,borderRadius:8,flexShrink:0,
+                  background:"rgba(52,211,153,0.1)",
+                  border:"1px solid rgba(52,211,153,0.2)",
+                  display:"flex",alignItems:"center",justifyContent:"center",
+                }}>
+                  <Icon size={14} color="#34d399" />
+                </div>
+                <span style={{ fontSize:13,fontWeight:600,color:"rgba(255,255,255,0.55)" }}>{label}</span>
               </div>
             ))}
-          </div>
-
-          {/* Trust bar */}
-          <div className="fade-up-3 flex items-center gap-3">
-            <div className="flex -space-x-2">
-              {["#10b981","#14b8a6","#059669","#0d9488"].map((c, i) => (
-                <div key={i} style={{
-                  width:28,height:28,borderRadius:"50%",background:c,
-                  border:"2px solid #030507",display:"flex",alignItems:"center",
-                  justifyContent:"center",fontSize:11,fontWeight:700,color:"#fff"
-                }}>
-                  {["R","C","K","D"][i]}
-                </div>
-              ))}
-            </div>
-            <p className="text-[12px] text-white/35">
-              <span className="text-white/60 font-semibold">500+ businesses</span> tracking supply in real-time
-            </p>
           </div>
         </div>
 
