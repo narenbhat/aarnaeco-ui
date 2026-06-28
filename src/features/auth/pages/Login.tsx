@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router";
 import { useDispatch } from "react-redux";
 import { useForm } from "react-hook-form";
@@ -7,18 +7,7 @@ import * as zod from "zod";
 import { useLoginMutation } from "../../../services/api/authApi";
 import { setCredentials } from "../../../app/store/authSlice";
 import logoImg from "../../../assets/aarnaeco-logo.png";
-import {
-  KeyRound,
-  Mail,
-  AlertTriangle,
-  Eye,
-  EyeOff,
-  ArrowRight,
-  Leaf,
-  Recycle,
-  BarChart3,
-  ShieldCheck,
-} from "lucide-react";
+import { Eye, EyeOff, AlertCircle, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 const loginSchema = zod.object({
@@ -29,23 +18,21 @@ const loginSchema = zod.object({
 
 type LoginFormInputs = zod.infer<typeof loginSchema>;
 
-const FEATURES = [
-  {
-    icon: Recycle,
-    title: "Circular Economy",
-    desc: "Full traceability from oil collection to bio-diesel refining.",
-  },
-  {
-    icon: BarChart3,
-    title: "Real-Time Analytics",
-    desc: "Live dashboards for silo levels, payouts, and ESG metrics.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Compliance Ready",
-    desc: "FSSAI RUCO records and SPCB receipts auto-generated.",
-  },
-];
+/* ─── Animated stat counter ─── */
+function Counter({ end, suffix = "" }: { end: number; suffix?: string }) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let start = 0;
+    const step = end / 60;
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= end) { setCount(end); clearInterval(timer); }
+      else setCount(Math.floor(start));
+    }, 24);
+    return () => clearInterval(timer);
+  }, [end]);
+  return <>{count.toLocaleString("en-IN")}{suffix}</>;
+}
 
 const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -54,23 +41,29 @@ const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [login, { isLoading }] = useLoginMutation();
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [emailFocused, setEmailFocused] = useState(false);
+  const [passFocused, setPassFocused] = useState(false);
+  const [emailVal, setEmailVal] = useState("");
+  const [passVal, setPassVal] = useState("");
 
-  const formRef = useRef<HTMLDivElement>(null);
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
+  // Subtle card perspective tilt on mouse move
   const handleMouseMove = (e: React.MouseEvent) => {
-    if (!formRef.current) return;
-    const rect = formRef.current.getBoundingClientRect();
-    setMouse({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = (e.clientX - cx) / (rect.width / 2);
+    const dy = (e.clientY - cy) / (rect.height / 2);
+    setTilt({ x: dy * -4, y: dx * 4 });
   };
+  const resetTilt = () => setTilt({ x: 0, y: 0 });
 
   const isExpired = searchParams.get("expired") === "true";
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginFormInputs>({
+  const { register, handleSubmit, formState: { errors } } = useForm<LoginFormInputs>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "", rememberMe: false },
   });
@@ -78,262 +71,366 @@ const Login: React.FC = () => {
   const onSubmit = async (data: LoginFormInputs) => {
     setLoginError(null);
     try {
-      const response = await login({
-        email: data.email,
-        password: data.password,
-      }).unwrap();
-      if (response.success && response.data) {
-        dispatch(
-          setCredentials({
-            user: response.data.user,
-            access_token: response.data.access_token,
-            refresh_token: response.data.refresh_token,
-          })
-        );
-        toast.success(`Welcome back, ${response.data.user.first_name}!`);
+      const res = await login({ email: data.email, password: data.password }).unwrap();
+      if (res.success && res.data) {
+        dispatch(setCredentials({
+          user: res.data.user,
+          access_token: res.data.access_token,
+          refresh_token: res.data.refresh_token,
+        }));
+        toast.success(`Welcome back, ${res.data.user.first_name}!`);
         navigate("/dashboard");
       }
     } catch (err: any) {
-      setLoginError(err?.data?.message || "Invalid email or password");
+      setLoginError(err?.data?.message || "Invalid credentials. Please try again.");
     }
   };
 
   return (
-    <div className="flex min-h-screen w-screen font-sans overflow-hidden bg-[#05060a]">
+    <div
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={resetTilt}
+      className="relative min-h-screen w-screen overflow-hidden flex flex-col items-center justify-center"
+      style={{ background: "radial-gradient(ellipse 120% 80% at 50% -10%, #0a1f14 0%, #030507 55%, #020304 100%)" }}
+    >
+      {/* ── CSS Keyframes injected inline ── */}
+      <style>{`
+        @keyframes orb1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(60px,-40px) scale(1.15)} }
+        @keyframes orb2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-50px,60px) scale(1.1)} }
+        @keyframes orb3 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(40px,50px) scale(1.08)} }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes shimmer { 0%{background-position:-200% center} 100%{background-position:200% center} }
+        @keyframes pulse-ring { 0%{transform:scale(1);opacity:.5} 100%{transform:scale(1.35);opacity:0} }
+        @keyframes float { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-8px)} }
+        .fade-up-1{animation:fadeUp .6s ease both .1s}
+        .fade-up-2{animation:fadeUp .6s ease both .2s}
+        .fade-up-3{animation:fadeUp .6s ease both .35s}
+        .fade-up-4{animation:fadeUp .6s ease both .5s}
+        .fade-up-5{animation:fadeUp .6s ease both .65s}
+        .shimmer-btn{background-size:200% auto;animation:shimmer 3s linear infinite}
+        .float-logo{animation:float 5s ease-in-out infinite}
+        .input-field{
+          width:100%; padding:14px 16px 14px 16px;
+          background:rgba(255,255,255,0.04);
+          border:1px solid rgba(255,255,255,0.09);
+          border-radius:12px; color:#fff; font-size:14px;
+          outline:none; transition:all .2s ease;
+          -webkit-appearance:none;
+        }
+        .input-field::placeholder{color:rgba(255,255,255,0.2)}
+        .input-field:focus{
+          border-color:rgba(52,211,153,0.5);
+          background:rgba(52,211,153,0.04);
+          box-shadow:0 0 0 3px rgba(52,211,153,0.08);
+        }
+        .input-field.error{border-color:rgba(248,113,113,0.5)}
+        .noise-overlay{
+          position:absolute;inset:0;pointer-events:none;z-index:1;
+          background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+          opacity:.4;
+        }
+      `}</style>
 
-      {/* ── Left Panel: Brand Story ── */}
-      <div className="hidden lg:flex flex-col justify-between w-[52%] relative overflow-hidden px-16 py-14 bg-gradient-to-br from-[#06100d] via-[#07130f] to-[#050a08]">
+      {/* ── Ambient orbs ── */}
+      <div style={{ position:"absolute",top:"-15%",left:"-10%",width:700,height:700,borderRadius:"50%",background:"radial-gradient(circle,rgba(16,185,129,0.12) 0%,transparent 70%)",filter:"blur(60px)",animation:"orb1 18s ease-in-out infinite",pointerEvents:"none" }} />
+      <div style={{ position:"absolute",bottom:"-20%",right:"-5%",width:600,height:600,borderRadius:"50%",background:"radial-gradient(circle,rgba(20,184,166,0.09) 0%,transparent 70%)",filter:"blur(80px)",animation:"orb2 22s ease-in-out infinite",pointerEvents:"none" }} />
+      <div style={{ position:"absolute",top:"40%",right:"20%",width:400,height:400,borderRadius:"50%",background:"radial-gradient(circle,rgba(6,78,59,0.15) 0%,transparent 70%)",filter:"blur(60px)",animation:"orb3 15s ease-in-out infinite",pointerEvents:"none" }} />
 
-        {/* Ambient mesh lights */}
-        <div className="absolute -top-32 -left-32 w-[500px] h-[500px] rounded-full bg-emerald-500/8 blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-[400px] h-[400px] rounded-full bg-green-600/6 blur-[100px] pointer-events-none" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-teal-500/4 blur-[160px] pointer-events-none" />
+      {/* Noise texture */}
+      <div className="noise-overlay" />
 
-        {/* Subtle grid overlay */}
-        <div className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage: `linear-gradient(rgba(52,211,153,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(52,211,153,.5) 1px,transparent 1px)`,
-            backgroundSize: "60px 60px",
-          }}
-        />
+      {/* Subtle dot grid */}
+      <div style={{
+        position:"absolute",inset:0,pointerEvents:"none",zIndex:0,
+        backgroundImage:"radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)",
+        backgroundSize:"36px 36px",
+        maskImage:"radial-gradient(ellipse 80% 70% at 50% 50%, black 30%, transparent 100%)"
+      }} />
 
-        {/* Brand Logo */}
-        <div className="flex items-center gap-3 relative z-10">
-          <div className="w-10 h-10 rounded-xl overflow-hidden border border-emerald-800/40 bg-black/30 shadow-lg shadow-emerald-900/30">
+      {/* ── Top nav ── */}
+      <div className="fade-up-1 absolute top-0 left-0 right-0 flex items-center justify-between px-8 py-5 z-20">
+        <div className="flex items-center gap-2.5">
+          <div className="float-logo w-8 h-8 rounded-xl overflow-hidden border border-emerald-800/30 shadow-lg shadow-emerald-900/30">
             <img src={logoImg} alt="Aarna Eco" className="w-full h-full object-cover" />
           </div>
-          <div>
-            <span className="text-white font-extrabold text-base tracking-tight">Aarna Eco</span>
-            <span className="text-emerald-400/70 text-[10px] font-mono uppercase tracking-widest block leading-none mt-0.5">Client Operations Portal</span>
-          </div>
+          <span className="text-white/80 font-bold text-sm tracking-tight">Aarna Eco</span>
         </div>
-
-        {/* Hero Text */}
-        <div className="flex flex-col gap-8 relative z-10">
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full w-fit">
-              <Leaf size={11} className="text-emerald-400" />
-              <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Bio-Energy Grid</span>
-            </div>
-            <h1 className="text-4xl font-extrabold text-white leading-[1.15] tracking-tight">
-              Circular supply.<br />
-              <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">
-                Verified at every node.
-              </span>
-            </h1>
-            <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
-              AarnaEco's operations console connects oil generators, logistics collectors, and bio-diesel refiners into one transparent, traceable loop.
-            </p>
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-800/30 bg-emerald-950/30">
+          {/* Pulse dot */}
+          <div className="relative w-2 h-2">
+            <div className="absolute inset-0 rounded-full bg-emerald-400" style={{ animation:"pulse-ring 1.5s ease-out infinite" }} />
+            <div className="w-2 h-2 rounded-full bg-emerald-400" />
           </div>
-
-          {/* Feature pills */}
-          <div className="flex flex-col gap-3">
-            {FEATURES.map(({ icon: Icon, title, desc }) => (
-              <div
-                key={title}
-                className="flex items-start gap-3.5 p-3.5 rounded-xl bg-white/[0.025] border border-white/[0.06] backdrop-blur-sm"
-              >
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/20 flex items-center justify-center shrink-0 mt-0.5">
-                  <Icon size={14} className="text-emerald-400" />
-                </div>
-                <div>
-                  <p className="text-white text-xs font-bold">{title}</p>
-                  <p className="text-slate-400 text-[11px] mt-0.5 leading-relaxed">{desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="relative z-10">
-          <p className="text-[10px] text-slate-600">
-            © {new Date().getFullYear()} AarnaEco Pvt. Ltd. All rights reserved.
-          </p>
+          <span className="text-emerald-400 text-[11px] font-mono font-semibold tracking-wider">All systems operational</span>
         </div>
       </div>
 
-      {/* ── Right Panel: Login Form ── */}
-      <div className="flex flex-1 items-center justify-center p-6 relative bg-[#060810]">
+      {/* ── Main centered area ── */}
+      <div className="relative z-10 w-full max-w-5xl mx-auto px-6 flex flex-col lg:flex-row items-center gap-16">
 
-        {/* Background blobs */}
-        <div className="absolute top-1/4 right-1/4 w-72 h-72 rounded-full bg-blue-700/8 blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-1/4 left-1/4 w-64 h-64 rounded-full bg-indigo-700/6 blur-[100px] pointer-events-none" />
-
-        {/* Mobile logo */}
-        <div className="absolute top-6 left-6 flex items-center gap-2.5 lg:hidden">
-          <div className="w-8 h-8 rounded-lg overflow-hidden border border-emerald-800/40 bg-black/30">
-            <img src={logoImg} alt="Aarna Eco" className="w-full h-full object-cover" />
+        {/* ── Left: Brand statement ── */}
+        <div className="hidden lg:flex flex-col gap-8 flex-1 pr-8">
+          <div className="fade-up-1 flex flex-col gap-3">
+            <p className="text-emerald-400/80 text-xs font-mono font-bold uppercase tracking-[0.2em]">
+              Operations Console · v2.4
+            </p>
+            <h1 className="text-5xl font-extrabold text-white leading-[1.1] tracking-tight">
+              The circular<br />
+              <span style={{
+                background:"linear-gradient(135deg, #34d399 0%, #14b8a6 40%, #6ee7b7 100%)",
+                WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent",backgroundClip:"text"
+              }}>
+                energy loop,
+              </span><br />
+              <span className="text-white/60">optimised.</span>
+            </h1>
+            <p className="text-white/40 text-sm leading-relaxed max-w-xs">
+              India's first verified used cooking oil aggregation and bio-energy conversion network.
+            </p>
           </div>
-          <span className="text-white font-extrabold text-sm tracking-tight">Aarna Eco</span>
+
+          {/* Live stats */}
+          <div className="fade-up-2 grid grid-cols-2 gap-4">
+            {[
+              { label: "Litres Collected", end: 2185420, suffix: "+" },
+              { label: "Active Partners", end: 537, suffix: "" },
+              { label: "CO₂ Prevented (kg)", end: 524501, suffix: "+" },
+              { label: "Cities Live", end: 14, suffix: "" },
+            ].map(({ label, end, suffix }) => (
+              <div key={label} style={{
+                background:"rgba(255,255,255,0.03)",border:"1px solid rgba(255,255,255,0.07)",
+                borderRadius:14,padding:"16px 18px"
+              }}>
+                <p className="text-[22px] font-extrabold text-white font-mono">
+                  <Counter end={end} suffix={suffix} />
+                </p>
+                <p className="text-[11px] text-white/30 mt-1 font-medium">{label}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Trust bar */}
+          <div className="fade-up-3 flex items-center gap-3">
+            <div className="flex -space-x-2">
+              {["#10b981","#14b8a6","#059669","#0d9488"].map((c, i) => (
+                <div key={i} style={{
+                  width:28,height:28,borderRadius:"50%",background:c,
+                  border:"2px solid #030507",display:"flex",alignItems:"center",
+                  justifyContent:"center",fontSize:11,fontWeight:700,color:"#fff"
+                }}>
+                  {["R","C","K","D"][i]}
+                </div>
+              ))}
+            </div>
+            <p className="text-[12px] text-white/35">
+              <span className="text-white/60 font-semibold">500+ businesses</span> tracking supply in real-time
+            </p>
+          </div>
         </div>
 
-        {/* Form card */}
+        {/* ── Right: Login card ── */}
         <div
-          ref={formRef}
-          onMouseMove={handleMouseMove}
-          className="w-full max-w-[400px] relative z-10"
+          className="fade-up-2 w-full max-w-[420px] flex-shrink-0"
+          style={{ transform:`perspective(1200px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`, transition:"transform .15s ease" }}
         >
-          {/* Interactive glow on hover */}
-          <div
-            className="absolute inset-0 rounded-2xl pointer-events-none transition-opacity duration-300"
-            style={{
-              background: `radial-gradient(280px circle at ${mouse.x}px ${mouse.y}px, rgba(52,211,153,0.06), transparent 80%)`,
-            }}
-          />
+          <div style={{
+            background:"rgba(255,255,255,0.035)",
+            backdropFilter:"blur(28px) saturate(160%)",
+            WebkitBackdropFilter:"blur(28px) saturate(160%)",
+            border:"1px solid rgba(255,255,255,0.09)",
+            borderRadius:24,padding:"36px 36px 32px",
+            boxShadow:"0 32px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04) inset"
+          }}>
 
-          <div className="bg-white/[0.03] border border-white/[0.08] backdrop-blur-xl rounded-2xl p-8 shadow-2xl shadow-black/60 flex flex-col gap-6">
-
-            {/* Header */}
-            <div className="flex flex-col gap-1.5">
-              <h2 className="text-xl font-extrabold text-white tracking-tight">Sign in to console</h2>
-              <p className="text-sm text-slate-400">Access your operations dashboard</p>
+            {/* Card header */}
+            <div className="fade-up-2 flex flex-col gap-1 mb-8">
+              <h2 className="text-[22px] font-extrabold text-white tracking-tight">Sign in</h2>
+              <p className="text-sm text-white/40">Access your operations dashboard</p>
             </div>
 
-            {/* Alert banners */}
-            {isExpired && (
-              <div className="flex items-start gap-2.5 bg-amber-500/8 border border-amber-500/20 rounded-xl px-4 py-3">
-                <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-                <p className="text-amber-300 text-xs leading-relaxed">Session expired. Please sign in again to continue.</p>
-              </div>
-            )}
-            {loginError && (
-              <div className="flex items-start gap-2.5 bg-red-500/8 border border-red-500/20 rounded-xl px-4 py-3">
-                <AlertTriangle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-                <p className="text-red-300 text-xs leading-relaxed">{loginError}</p>
+            {/* Alerts */}
+            {(isExpired || loginError) && (
+              <div className="fade-up-3 flex items-start gap-3 mb-6 px-4 py-3.5 rounded-xl"
+                style={{ background:"rgba(239,68,68,0.07)", border:"1px solid rgba(239,68,68,0.18)" }}>
+                <AlertCircle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
+                <p className="text-xs text-red-300 leading-relaxed">
+                  {isExpired ? "Your session expired. Please sign in again." : loginError}
+                </p>
               </div>
             )}
 
-            {/* Form */}
-            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
 
-              {/* Email */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  Email Address
+              {/* Email field */}
+              <div className="fade-up-3 flex flex-col gap-2">
+                <label style={{
+                  fontSize:11,fontWeight:700,color:"rgba(255,255,255,0.45)",
+                  textTransform:"uppercase",letterSpacing:"0.1em"
+                }}>
+                  Email
                 </label>
-                <div className="relative group">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />
-                  <input
-                    type="email"
-                    placeholder="you@company.com"
-                    autoComplete="email"
-                    {...register("email")}
-                    className="w-full bg-white/[0.04] border border-white/[0.08] focus:border-emerald-500/50 focus:bg-white/[0.06] rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
-                  />
-                </div>
+                <input
+                  type="email"
+                  placeholder="you@company.com"
+                  autoComplete="email"
+                  className={`input-field${errors.email ? " error" : ""}`}
+                  {...register("email", {
+                    onChange: (e) => setEmailVal(e.target.value)
+                  })}
+                  onFocus={() => setEmailFocused(true)}
+                  onBlur={() => setEmailFocused(false)}
+                />
                 {errors.email && (
-                  <span className="text-[11px] text-red-400 font-medium">{errors.email.message}</span>
+                  <p style={{fontSize:11,color:"rgba(252,165,165,0.9)",fontWeight:500}}>{errors.email.message}</p>
                 )}
               </div>
 
-              {/* Password */}
-              <div className="flex flex-col gap-1.5">
+              {/* Password field */}
+              <div className="fade-up-4 flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  <label style={{
+                    fontSize:11,fontWeight:700,color:"rgba(255,255,255,0.45)",
+                    textTransform:"uppercase",letterSpacing:"0.1em"
+                  }}>
                     Password
                   </label>
-                  <Link
-                    to="/forgot-password"
-                    className="text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold transition-colors"
+                  <Link to="/forgot-password" style={{
+                    fontSize:12,color:"rgba(52,211,153,0.8)",fontWeight:600,
+                    transition:"color .15s"
+                  }}
+                    onMouseEnter={e => (e.currentTarget.style.color = "rgba(52,211,153,1)")}
+                    onMouseLeave={e => (e.currentTarget.style.color = "rgba(52,211,153,0.8)")}
                   >
                     Forgot password?
                   </Link>
                 </div>
-                <div className="relative group">
-                  <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />
+                <div style={{ position:"relative" }}>
                   <input
                     type={showPassword ? "text" : "password"}
-                    placeholder="••••••••••••"
+                    placeholder="••••••••••"
                     autoComplete="current-password"
-                    {...register("password")}
-                    className="w-full bg-white/[0.04] border border-white/[0.08] focus:border-emerald-500/50 focus:bg-white/[0.06] rounded-xl py-3 pl-10 pr-11 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                    className={`input-field${errors.password ? " error" : ""}`}
+                    style={{ paddingRight:48 }}
+                    {...register("password", {
+                      onChange: (e) => setPassVal(e.target.value)
+                    })}
+                    onFocus={() => setPassFocused(true)}
+                    onBlur={() => setPassFocused(false)}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+                    style={{
+                      position:"absolute",right:14,top:"50%",transform:"translateY(-50%)",
+                      color:"rgba(255,255,255,0.3)",background:"none",border:"none",
+                      cursor:"pointer",display:"flex",padding:4,transition:"color .15s"
+                    }}
+                    onMouseEnter={e => (e.currentTarget.style.color = "rgba(255,255,255,0.7)")}
+                    onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.3)")}
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
                 {errors.password && (
-                  <span className="text-[11px] text-red-400 font-medium">{errors.password.message}</span>
+                  <p style={{fontSize:11,color:"rgba(252,165,165,0.9)",fontWeight:500}}>{errors.password.message}</p>
                 )}
               </div>
 
               {/* Remember me */}
-              <div className="flex items-center gap-2.5">
+              <div className="fade-up-4 flex items-center gap-2.5">
                 <input
                   type="checkbox"
                   id="rememberMe"
                   {...register("rememberMe")}
-                  className="w-4 h-4 rounded bg-white/5 border border-white/10 text-emerald-500 focus:ring-emerald-500 focus:ring-offset-0 accent-emerald-500"
+                  style={{
+                    width:15,height:15,accentColor:"#10b981",
+                    borderRadius:4,cursor:"pointer"
+                  }}
                 />
-                <label htmlFor="rememberMe" className="text-xs text-slate-400 select-none cursor-pointer">
-                  Keep me signed in for 30 days
+                <label htmlFor="rememberMe" style={{
+                  fontSize:12,color:"rgba(255,255,255,0.35)",cursor:"pointer",userSelect:"none"
+                }}>
+                  Keep me signed in
                 </label>
               </div>
 
-              {/* Submit */}
+              {/* Submit button */}
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full mt-1 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white rounded-xl py-3 text-sm font-bold shadow-lg shadow-emerald-900/40 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                className="shimmer-btn fade-up-5"
+                style={{
+                  marginTop:4,width:"100%",
+                  padding:"14px 20px",borderRadius:12,border:"none",
+                  background:"linear-gradient(135deg, #059669 0%, #10b981 40%, #34d399 80%, #10b981 100%)",
+                  backgroundSize:"200% auto",
+                  color:"#fff",fontSize:14,fontWeight:700,
+                  cursor:isLoading ? "not-allowed" : "pointer",
+                  opacity:isLoading ? 0.7 : 1,
+                  display:"flex",alignItems:"center",justifyContent:"center",gap:8,
+                  boxShadow:"0 8px 30px rgba(16,185,129,0.35), 0 2px 8px rgba(16,185,129,0.2)",
+                  transition:"transform .15s, box-shadow .15s",
+                }}
+                onMouseEnter={e => {
+                  if (!isLoading) {
+                    (e.currentTarget as HTMLButtonElement).style.transform = "translateY(-1px)";
+                    (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 12px 40px rgba(16,185,129,0.45), 0 4px 12px rgba(16,185,129,0.25)";
+                  }
+                }}
+                onMouseLeave={e => {
+                  (e.currentTarget as HTMLButtonElement).style.transform = "translateY(0)";
+                  (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 8px 30px rgba(16,185,129,0.35), 0 2px 8px rgba(16,185,129,0.2)";
+                }}
+                onMouseDown={e => (e.currentTarget.style.transform = "translateY(1px)")}
               >
                 {isLoading ? (
-                  <span className="flex items-center gap-2">
-                    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  <>
+                    <svg className="animate-spin" style={{width:16,height:16}} viewBox="0 0 24 24" fill="none">
+                      <circle opacity={0.25} cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                      <path opacity={0.75} fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z"/>
                     </svg>
-                    Signing in…
-                  </span>
+                    Authenticating…
+                  </>
                 ) : (
                   <>
-                    Sign In
-                    <ArrowRight className="h-4 w-4" />
+                    Continue
+                    <ArrowRight size={16} strokeWidth={2.5} />
                   </>
                 )}
               </button>
             </form>
 
-            {/* Divider */}
-            <div className="flex items-center gap-3">
-              <div className="flex-1 h-px bg-white/[0.06]" />
-              <span className="text-[10px] text-slate-600 font-mono uppercase tracking-widest">secure</span>
-              <div className="flex-1 h-px bg-white/[0.06]" />
+            {/* Footer */}
+            <div className="mt-7 pt-6" style={{ borderTop:"1px solid rgba(255,255,255,0.06)" }}>
+              <p style={{ textAlign:"center",fontSize:12,color:"rgba(255,255,255,0.22)" }}>
+                Need access?{" "}
+                <span style={{ color:"rgba(255,255,255,0.45)",fontWeight:600 }}>
+                  Contact your administrator
+                </span>
+              </p>
             </div>
+          </div>
 
-            {/* Footer note */}
-            <p className="text-center text-[11px] text-slate-500">
-              Need access?{" "}
-              <span className="text-slate-400 font-semibold">Contact your administrator</span>
-              {" "}to get an account.
-            </p>
+          {/* Below-card trust strip */}
+          <div className="fade-up-5 flex items-center justify-center gap-5 mt-5">
+            {["🔒 256-bit TLS", "✓ FSSAI Compliant", "◉ SPCB Registered"].map((label) => (
+              <span key={label} style={{
+                fontSize:10,color:"rgba(255,255,255,0.2)",fontWeight:600,
+                letterSpacing:"0.05em",fontFamily:"monospace"
+              }}>
+                {label}
+              </span>
+            ))}
           </div>
         </div>
       </div>
+
+      {/* ── Bottom gradient fade ── */}
+      <div style={{
+        position:"absolute",bottom:0,left:0,right:0,height:160,pointerEvents:"none",zIndex:5,
+        background:"linear-gradient(to top, rgba(2,3,4,0.8) 0%, transparent 100%)"
+      }} />
     </div>
   );
 };
