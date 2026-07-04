@@ -94,6 +94,7 @@ const Profile: React.FC = () => {
 
   React.useEffect(() => {
     if (user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setOnboardingForm({
         state: user.state || "Tamil Nadu",
         district: user.district || "Chennai",
@@ -118,7 +119,7 @@ const Profile: React.FC = () => {
     if (!user) return;
     setIsUpdatingOnboarding(true);
 
-    const payload: any = {};
+    const payload: Record<string, unknown> = {};
     if (primaryRole === "DONOR") {
       payload.state = onboardingForm.state;
       payload.district = onboardingForm.district;
@@ -166,8 +167,9 @@ const Profile: React.FC = () => {
         dispatch(updateUser(response.data));
         toast.success("Business details updated successfully!");
       }
-    } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to update onboarding details");
+    } catch (err: unknown) {
+      const error = err as { data?: { message?: string } };
+      toast.error(error?.data?.message || "Failed to update onboarding details");
     } finally {
       setIsUpdatingOnboarding(false);
     }
@@ -194,8 +196,9 @@ const Profile: React.FC = () => {
         dispatch(updateUser(response.data));
         toast.success("Profile updated successfully!");
       }
-    } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to update profile");
+    } catch (err: unknown) {
+      const error = err as { data?: { message?: string } };
+      toast.error(error?.data?.message || "Failed to update profile");
     }
   };
 
@@ -209,8 +212,9 @@ const Profile: React.FC = () => {
         toast.success("Password changed successfully!");
         passwordForm.reset();
       }
-    } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to change password");
+    } catch (err: unknown) {
+      const error = err as { data?: { message?: string } };
+      toast.error(error?.data?.message || "Failed to change password");
     }
   };
 

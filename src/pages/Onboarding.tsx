@@ -18,9 +18,7 @@ import {
   ClipboardList,
   Building,
   Check,
-  Truck,
   Bell,
-  Calendar,
   ShieldCheck,
   Compass,
 } from "lucide-react";
@@ -104,6 +102,7 @@ const Onboarding: React.FC = () => {
         return;
       }
 
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormData((prev) => ({
         ...prev,
         phone: user.phone || "",
@@ -245,7 +244,7 @@ const Onboarding: React.FC = () => {
   };
 
   const getSavePayload = () => {
-    const data: any = {
+    const data: Record<string, unknown> = {
       is_onboarded: true,
       is_verified: true,
       phone: formData.phone,
@@ -315,17 +314,6 @@ const Onboarding: React.FC = () => {
     } catch (err) {
       console.error("Failed to save onboarding progress:", err);
       setStep(steps.length);
-    }
-  };
-
-  const getRedirectRoute = () => {
-    switch (primaryRole) {
-      case "RECYCLER":
-        return "/auctions";
-      case "WAREHOUSE_ADMIN":
-        return "/tanks";
-      default:
-        return "/dashboard";
     }
   };
 
