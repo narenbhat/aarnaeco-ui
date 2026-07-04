@@ -26,6 +26,7 @@ import LocationSelectorMap from "../../../components/common/LocationSelectorMap"
 const profileSchema = zod.object({
   first_name: zod.string().min(1, "First name is required"),
   last_name: zod.string().min(1, "Last name is required"),
+  phone: zod.string().min(10, "Phone number must be at least 10 digits").max(20, "Phone number is too long").regex(/^[0-9+\s()-]+$/, "Invalid phone number format"),
 });
 
 const passwordSchema = zod.object({
@@ -177,6 +178,7 @@ const Profile: React.FC = () => {
     defaultValues: {
       first_name: user?.first_name || "",
       last_name: user?.last_name || "",
+      phone: user?.phone || "",
     },
   });
 
@@ -264,6 +266,11 @@ const Profile: React.FC = () => {
                 <label className="text-xs font-semibold text-muted-foreground">Last Name</label>
                 <input type="text" {...profileForm.register("last_name")} className="rounded border py-1.5 px-3 text-xs bg-muted/40" />
                 {profileForm.formState.errors.last_name && <span className="text-[10px] text-red-500">{profileForm.formState.errors.last_name.message}</span>}
+              </div>
+              <div className="flex flex-col gap-1.5 col-span-2">
+                <label className="text-xs font-semibold text-muted-foreground">Phone Number</label>
+                <input type="text" {...profileForm.register("phone")} className="rounded border py-1.5 px-3 text-xs bg-muted/40" />
+                {profileForm.formState.errors.phone && <span className="text-[10px] text-red-500">{profileForm.formState.errors.phone.message}</span>}
               </div>
               <button
                 type="submit"
