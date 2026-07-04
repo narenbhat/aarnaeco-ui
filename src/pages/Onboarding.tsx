@@ -18,9 +18,7 @@ import {
   ClipboardList,
   Building,
   Check,
-  Truck,
   Bell,
-  Calendar,
   ShieldCheck,
   Compass,
 } from "lucide-react";
@@ -37,6 +35,7 @@ const Onboarding: React.FC = () => {
 
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
+    phone: "",
     businessName: "",
     address: "",
     state: "Tamil Nadu",
@@ -103,8 +102,10 @@ const Onboarding: React.FC = () => {
         return;
       }
 
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormData((prev) => ({
         ...prev,
+        phone: user.phone || "",
         businessName: user.first_name || "",
         address: user.address || "",
         state: user.state || "Tamil Nadu",
@@ -129,6 +130,10 @@ const Onboarding: React.FC = () => {
 
   const handleNext = () => {
     if (activeStep === "profile") {
+      if (!formData.phone || formData.phone.trim().length < 10) {
+        toast.error("Phone number is required and must be at least 10 characters long");
+        return;
+      }
       if (!formData.businessName.trim()) {
         toast.error("Outlet / Establishment Name is required");
         return;
@@ -181,6 +186,10 @@ const Onboarding: React.FC = () => {
     }
 
     if (activeStep === "driver_profile") {
+      if (!formData.phone || formData.phone.trim().length < 10) {
+        toast.error("Phone number is required and must be at least 10 characters long");
+        return;
+      }
       if (!formData.address.trim()) {
         toast.error("Permanent Address is required");
         return;
@@ -235,9 +244,10 @@ const Onboarding: React.FC = () => {
   };
 
   const getSavePayload = () => {
-    const data: any = {
+    const data: Record<string, unknown> = {
       is_onboarded: true,
       is_verified: true,
+      phone: formData.phone,
     };
 
     if (primaryRole === "DONOR") {
@@ -304,17 +314,6 @@ const Onboarding: React.FC = () => {
     } catch (err) {
       console.error("Failed to save onboarding progress:", err);
       setStep(steps.length);
-    }
-  };
-
-  const getRedirectRoute = () => {
-    switch (primaryRole) {
-      case "RECYCLER":
-        return "/auctions";
-      case "WAREHOUSE_ADMIN":
-        return "/tanks";
-      default:
-        return "/dashboard";
     }
   };
 
@@ -408,6 +407,17 @@ const Onboarding: React.FC = () => {
                   placeholder="e.g. Green Grill Cafe"
                   value={formData.businessName}
                   onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
+                  className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary focus:bg-slate-950 text-white"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="font-semibold text-slate-300">Phone Number</label>
+                <input
+                  type="text"
+                  placeholder="e.g. +91 98765 43210"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary focus:bg-slate-950 text-white"
                 />
               </div>
@@ -923,6 +933,17 @@ const Onboarding: React.FC = () => {
             </div>
 
             <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label className="font-semibold text-slate-300">Phone Number</label>
+                <input
+                  type="text"
+                  placeholder="e.g. +91 98765 43210"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary focus:bg-slate-950 text-white"
+                />
+              </div>
+
               <div className="flex flex-col gap-1.5">
                 <label className="font-semibold text-slate-300">Permanent Address</label>
                 <input

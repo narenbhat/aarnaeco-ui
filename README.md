@@ -47,7 +47,7 @@ The layout follows a **Feature-Based Architecture**:
   - `roles/`: Permissions assignment grid and role creators.
   - `permissions/`: Visual Role-Permission matrix.
   - `auditlogs/`: Detailed audit events browser and details drawers.
-  - `profile/` & `settings/`: Contact details, password resets, and alert controls.
+  - `profile/` & `settings/`: User profile editing (name, phone number, location), password resets, and alert controls.
 - `src/services`: Central Axios API client with automatic token refreshing interceptors.
 
 ---
@@ -67,7 +67,7 @@ The layout follows a **Feature-Based Architecture**:
 - `/roles` - Customize security groups (requires `MANAGE_ROLES`).
 - `/permissions` - Authorization matrix layout (requires `MANAGE_PERMISSIONS`).
 - `/audit-logs` - System transaction log feed (requires `VIEW_AUDIT_LOGS`).
-- `/profile` - Change name or passwords (accessible by all users).
+- `/profile` - Edit personal info (name, phone number, password) and location details (accessible by all users).
 - `/settings` - Toggle theme colors, notification alerts, and mock MFA settings.
 
 ---
