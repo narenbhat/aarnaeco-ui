@@ -188,62 +188,6 @@ const Dashboard: React.FC = () => {
         longitude: activeRequest.collector.current_longitude,
       });
     }
-
-    const token = localStorage.getItem("token") || "";
-    const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api/v1";
-    
-    // Connect to SSE stream
-    const eventSource = new EventSource(
-      `${API_BASE}/pickups/${activeRequest.id}/tracking/stream?token=${encodeURIComponent(token)}`
-    );
-
-    eventSource.addEventListener('location', (event: any) => {
-      try {
-        const data = JSON.parse(event.data);
-        if (data.latitude && data.longitude) {
-          setLiveCoords({
-            latitude: data.latitude,
-            longitude: data.longitude,
-          });
-        }
-      } catch (err) {
-        console.error("Failed to parse SSE location data in Dashboard:", err);
-      }
-    });
-
-    let pollInterval: any;
-
-    eventSource.onerror = (err) => {
-      console.warn("SSE connection error in Dashboard, falling back to REST polling", err);
-      eventSource.close();
-      
-      // Start polling REST fallback if not already started
-      if (!pollInterval) {
-        const fetchLatestLocation = async () => {
-          try {
-            const res = await fetch(
-              `${API_BASE}/pickups/${activeRequest.id}/tracking/latest?token=${encodeURIComponent(token)}`
-            );
-            const json = await res.json();
-            if (json.status === "success" && json.data) {
-              setLiveCoords({
-                latitude: json.data.latitude,
-                longitude: json.data.longitude,
-              });
-            }
-          } catch (pollErr) {
-            console.warn("Polling fallback location update failed in Dashboard:", pollErr);
-          }
-        };
-        pollInterval = setInterval(fetchLatestLocation, 8000);
-        fetchLatestLocation();
-      }
-    };
-
-    return () => {
-      eventSource.close();
-      if (pollInterval) clearInterval(pollInterval);
-    };
   }, [activeRequest]);
 
   const getGpsTrackingContent = () => {
@@ -288,6 +232,7 @@ const Dashboard: React.FC = () => {
             </div>
             
             <LiveTrackingMap
+              pickupId={activeRequest.id}
               collectorLat={liveCoords?.latitude}
               collectorLng={liveCoords?.longitude}
               destinationLat={activeRequest.latitude}

@@ -408,6 +408,7 @@ const CollectorDashboard: React.FC = () => {
                 <div className="flex-1 relative overflow-hidden select-none min-h-[300px]">
                   {currentActivePickup ? (
                     <LiveTrackingMap
+                      pickupId={currentActivePickup.id}
                       collectorLat={currentActivePickup.collector?.current_latitude}
                       collectorLng={currentActivePickup.collector?.current_longitude}
                       destinationLat={currentActivePickup.latitude}

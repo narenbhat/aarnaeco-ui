@@ -2,17 +2,54 @@ import React, { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../../app/store";
 import { setTheme, ThemeMode } from "../../../app/store/uiSlice";
-import { Settings as SettingsIcon, Sun, Moon, Laptop, Bell, Shield, ToggleLeft, ToggleRight } from "lucide-react";
+import { Settings as SettingsIcon, Sun, Moon, Laptop, Bell, Shield, ToggleLeft, ToggleRight, DollarSign } from "lucide-react";
 import { toast } from "sonner";
+import { useGetPricingQuery, useUpdatePricingMutation } from "../../../services/api/pricingApi";
 
 const Settings: React.FC = () => {
   const dispatch = useDispatch();
   const { theme } = useSelector((state: RootState) => state.ui);
+  const { user } = useSelector((state: RootState) => state.auth);
+  
+  const isAdmin = user?.roles.includes("SUPER_ADMIN") || user?.roles.includes("ADMIN");
 
-  // Local settings toggles
   const [notifyEmail, setNotifyEmail] = useState(true);
   const [notifySecurity, setNotifySecurity] = useState(true);
   const [mfaEnabled, setMfaEnabled] = useState(false);
+
+  // Pricing State
+  const { data: pricingResponse, isLoading: isPricingLoading } = useGetPricingQuery();
+  const [updatePricing, { isLoading: isUpdatingPricing }] = useUpdatePricingMutation();
+  const [prices, setPrices] = useState<{ [grade: string]: number }>({
+    GRADE_A: 18,
+    GRADE_B: 15,
+    GRADE_C: 10,
+  });
+
+  React.useEffect(() => {
+    if (pricingResponse?.data && pricingResponse.data.length > 0) {
+      const p: { [key: string]: number } = {};
+      pricingResponse.data.forEach(r => {
+        p[r.grade] = r.price_per_liter;
+      });
+      setPrices(prev => ({ ...prev, ...p }));
+    }
+  }, [pricingResponse]);
+
+  const handlePriceChange = (grade: string, val: string) => {
+    const num = parseFloat(val);
+    setPrices(prev => ({ ...prev, [grade]: isNaN(num) ? 0 : num }));
+  };
+
+  const handleSavePricing = async () => {
+    const rules = Object.keys(prices).map(grade => ({ grade, price_per_liter: prices[grade] }));
+    try {
+      await updatePricing(rules).unwrap();
+      toast.success("Pricing rules updated successfully!");
+    } catch (err) {
+      toast.error("Failed to update pricing rules.");
+    }
+  };
 
   const handleThemeChange = (mode: ThemeMode) => {
     dispatch(setTheme(mode));
@@ -115,6 +152,58 @@ const Settings: React.FC = () => {
             </button>
           </div>
         </div>
+
+        <div className="border-t my-2" />
+
+        {/* Section 4: Pricing Rules (Admin Only) */}
+        {isAdmin && (
+          <>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                    <DollarSign className="h-4 w-4 text-primary" /> Pricing Rules Configuration
+                  </h2>
+                  <p className="text-[10px] text-muted-foreground mt-1">Manage payout rates for different grades of Used Cooking Oil (price per liter).</p>
+                </div>
+                <button
+                  onClick={handleSavePricing}
+                  disabled={isUpdatingPricing}
+                  className="bg-primary hover:bg-primary/95 text-primary-foreground py-1.5 px-4 text-xs font-semibold rounded-lg shadow-sm disabled:opacity-50 transition-all"
+                >
+                  {isUpdatingPricing ? "Saving..." : "Save Pricing"}
+                </button>
+              </div>
+
+              {isPricingLoading ? (
+                <div className="h-20 flex items-center justify-center text-xs text-muted-foreground">
+                  Loading pricing rules...
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl">
+                  {["GRADE_A", "GRADE_B", "GRADE_C"].map((grade) => (
+                    <div key={grade} className="flex flex-col gap-1.5">
+                      <label className="text-xs font-semibold text-foreground">
+                        {grade.replace("_", " ")} Rate (₹/L)
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-2 text-muted-foreground text-xs font-bold">₹</span>
+                        <input
+                          type="number"
+                          value={prices[grade] === 0 ? '' : prices[grade]}
+                          onChange={(e) => handlePriceChange(grade, e.target.value)}
+                          className="w-full rounded-lg border bg-background pl-7 pr-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-foreground font-mono"
+                          placeholder="0"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="border-t my-2" />
+          </>
+        )}
 
         <div className="border-t pt-4 flex justify-end">
           <button

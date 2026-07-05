@@ -8,6 +8,8 @@ import { injectStore } from "../../services/api/axios";
 import "../../services/api/donorApi";
 import "../../services/api/staffApi";
 import "../../services/api/notificationApi";
+import "../../services/api/payoutApi";
+import "../../services/api/pricingApi";
 
 export const store = configureStore({
   reducer: {

@@ -233,6 +233,7 @@ const SwipeableCard: React.FC<SwipeableCardProps> = ({
 
             {/* Real Route Map Preview */}
             <LiveTrackingMap
+              pickupId={task.id}
               collectorLat={task.collector?.current_latitude}
               collectorLng={task.collector?.current_longitude}
               destinationLat={task.latitude}

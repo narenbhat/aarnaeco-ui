@@ -9,6 +9,7 @@ interface LiveTrackingMapProps {
   destinationLng: number;
   collectorName?: string;
   height?: string;
+  pickupId?: string;
 }
 
 // Custom DivIcons for high-fidelity rendering
@@ -102,11 +103,49 @@ const LiveTrackingMap: React.FC<LiveTrackingMapProps> = ({
   destinationLng,
   collectorName = 'Collector',
   height = '380px',
+  pickupId,
 }) => {
   const [route, setRoute] = useState<[number, number][]>([]);
+  const [liveLocation, setLiveLocation] = useState<[number, number] | null>(
+    collectorLat && collectorLng ? [collectorLat, collectorLng] : null
+  );
 
   useEffect(() => {
-    if (!collectorLat || !collectorLng) {
+    if (collectorLat && collectorLng) {
+      setLiveLocation([collectorLat, collectorLng]);
+    }
+  }, [collectorLat, collectorLng]);
+
+  useEffect(() => {
+    if (!pickupId) return;
+
+    const token = localStorage.getItem("token") || "";
+    const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api/v1";
+    
+    // Connect to SSE stream
+    const eventSource = new EventSource(`${API_BASE}/pickups/${pickupId}/tracking/stream?token=${encodeURIComponent(token)}`);
+
+    eventSource.addEventListener('location', (event: any) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.latitude && data.longitude) {
+          setLiveLocation([data.latitude, data.longitude]);
+        }
+      } catch (err) {
+        console.error("Failed to parse SSE location data:", err);
+      }
+    });
+
+    return () => {
+      eventSource.close();
+    };
+  }, [pickupId]);
+
+  const activeLat = liveLocation ? liveLocation[0] : undefined;
+  const activeLng = liveLocation ? liveLocation[1] : undefined;
+
+  useEffect(() => {
+    if (!activeLat || !activeLng) {
       setRoute([]);
       return;
     }
@@ -115,7 +154,7 @@ const LiveTrackingMap: React.FC<LiveTrackingMapProps> = ({
     const fetchRoute = async () => {
       try {
         const res = await fetch(
-          `https://router.project-osrm.org/route/v1/driving/${collectorLng},${collectorLat};${destinationLng},${destinationLat}?overview=full&geometries=geojson`
+          `https://router.project-osrm.org/route/v1/driving/${activeLng},${activeLat};${destinationLng},${destinationLat}?overview=full&geometries=geojson`
         );
         const data = await res.json();
         if (isMounted && data.routes && data.routes.length > 0) {
@@ -133,7 +172,7 @@ const LiveTrackingMap: React.FC<LiveTrackingMapProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [collectorLat, collectorLng, destinationLat, destinationLng]);
+  }, [activeLat, activeLng, destinationLat, destinationLng]);
   const isDarkMode = document.documentElement.classList.contains('dark');
   const tileUrl = isDarkMode
     ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
@@ -164,9 +203,9 @@ const LiveTrackingMap: React.FC<LiveTrackingMapProps> = ({
         </Marker>
 
         {/* Collector Marker */}
-        {collectorLat && collectorLng && (
+        {activeLat && activeLng && (
           <>
-            <Marker position={[collectorLat, collectorLng]} icon={collectorIcon}>
+            <Marker position={[activeLat, activeLng]} icon={collectorIcon}>
               <Popup>
                 <div className="text-xs font-semibold text-slate-800">
                   {collectorName} (Live)
@@ -177,7 +216,7 @@ const LiveTrackingMap: React.FC<LiveTrackingMapProps> = ({
             {/* Path Polyline */}
             <Polyline
               positions={route.length > 0 ? route : [
-                [collectorLat, collectorLng],
+                [activeLat, activeLng],
                 [destinationLat, destinationLng],
               ]}
               color="#3B82F6"
@@ -189,8 +228,8 @@ const LiveTrackingMap: React.FC<LiveTrackingMapProps> = ({
         )}
 
         <MapController
-          collectorLat={collectorLat}
-          collectorLng={collectorLng}
+          collectorLat={activeLat}
+          collectorLng={activeLng}
           destinationLat={destinationLat}
           destinationLng={destinationLng}
         />

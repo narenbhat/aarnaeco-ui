@@ -31,6 +31,6 @@ const axiosBaseQuery = (): BaseQueryFn<
 export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: axiosBaseQuery(),
-  tagTypes: ["Users", "Roles", "Permissions", "AuditLogs", "Profile", "Pickups", "Tanks", "Auctions", "Shift", "Manifests", "Reconciliations", "Transfers", "ZoneConfig", "ZoneAnalytics", "ZoneCompliance"],
+  tagTypes: ["Users", "Roles", "Permissions", "AuditLogs", "Profile", "Pickups", "Tanks", "Auctions", "Shift", "Manifests", "Reconciliations", "Transfers", "ZoneConfig", "ZoneAnalytics", "ZoneCompliance", "Payouts", "Pricing"],
   endpoints: () => ({}),
 });

@@ -13,22 +13,31 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useGetPickupsQuery } from "../../../services/api/pickupApi";
+import { useListPayoutsQuery } from "../../../services/api/payoutApi";
 
 const Payouts: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useSelector((state: RootState) => state.auth);
-  const { data: response, isLoading, refetch } = useGetPickupsQuery({});
+  const { data: response, isLoading: isLoadingPickups, refetch: refetchPickups } = useGetPickupsQuery({});
+  const { data: payoutsResponse, isLoading: isLoadingPayouts, isError: isErrorPayouts, refetch: refetchPayouts } = useListPayoutsQuery();
+
+  const handleRefetch = () => {
+    refetchPickups();
+    refetchPayouts();
+  };
 
   const payoutType = user?.payout_type || "Not Configured";
   const payoutAddress = user?.payout_address || "No payout address configured";
 
   const pickups = response?.data || [];
   
-  // Filter pickups that have a payout amount
+  // Filter pickups that have a payout amount (for invoices)
   const paidPickups = pickups.filter((p) => p.payout_amount !== null && p.payout_amount !== undefined);
 
-  // Calculate total cleared earnings
-  const totalEarnings = paidPickups.reduce((sum, p) => sum + (p.payout_amount || 0), 0);
+  const payouts = payoutsResponse?.data || [];
+  
+  // Calculate total cleared earnings from actual payouts
+  const totalEarnings = payouts.filter(p => p.status === "COMPLETED").reduce((sum, p) => sum + (p.amount || 0), 0);
 
   // Generate monthly invoices dynamically by grouping pickups by month
   const invoicesMap: { [key: string]: { totalVolume: number; amount: number; invoiceNo: string } } = {};
@@ -68,7 +77,7 @@ const Payouts: React.FC = () => {
         </div>
         <button
           type="button"
-          onClick={() => refetch()}
+          onClick={handleRefetch}
           className="flex items-center gap-1.5 rounded-lg border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground shadow-sm transition-all"
         >
           <RefreshCw className="h-3.5 w-3.5" /> Refresh Ledger
@@ -144,11 +153,17 @@ const Payouts: React.FC = () => {
             <p className="text-[10px] text-muted-foreground">Ledger details of payments transferred for completed UCO deposits.</p>
           </div>
           <div className="overflow-x-auto">
-            {isLoading ? (
-              <div className="flex h-32 items-center justify-center">
+            {isLoadingPayouts ? (
+              <div className="flex h-32 flex-col items-center justify-center gap-2">
                 <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                <span className="text-xs text-muted-foreground">Loading payouts...</span>
               </div>
-            ) : paidPickups.length === 0 ? (
+            ) : isErrorPayouts ? (
+              <div className="flex h-32 flex-col items-center justify-center text-xs text-red-500 gap-1">
+                <span>Failed to load payouts.</span>
+                <button onClick={() => refetchPayouts()} className="underline hover:no-underline">Retry</button>
+              </div>
+            ) : payouts.length === 0 ? (
               <div className="flex h-32 flex-col items-center justify-center text-xs text-muted-foreground gap-1">
                 <CreditCard className="h-8 w-8 text-slate-600" />
                 <span>No payments logged yet.</span>
@@ -157,34 +172,42 @@ const Payouts: React.FC = () => {
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b bg-muted/20 font-semibold text-muted-foreground">
-                    <th className="p-3">Deposit ID</th>
+                    <th className="p-3">Reference Number</th>
                     <th className="p-3">Date</th>
-                    <th className="p-3">Volume</th>
-                    <th className="p-3">Grade</th>
                     <th className="p-3">Amount</th>
+                    <th className="p-3">Gateway</th>
                     <th className="p-3">Status</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {paidPickups.map((p) => (
+                  {payouts.map((p) => (
                     <tr key={p.id} className="border-b hover:bg-muted/10 transition-colors">
-                      <td className="p-3 font-mono font-semibold text-primary truncate max-w-[120px]" title={p.id}>{p.id}</td>
+                      <td className="p-3 font-mono font-semibold text-primary truncate max-w-[150px]" title={p.reference_number}>{p.reference_number}</td>
                       <td className="p-3 text-muted-foreground">
-                        {new Date(p.created_at).toLocaleDateString("en-IN", {
+                        {new Date(p.date).toLocaleDateString("en-IN", {
                           month: "short",
                           day: "numeric",
                           year: "numeric",
                         })}
                       </td>
-                      <td className="p-3 text-muted-foreground">{p.actual_volume}L</td>
+                      <td className="p-3 font-bold text-foreground">₹{p.amount?.toLocaleString("en-IN")}</td>
+                      <td className="p-3 text-muted-foreground">{p.gateway}</td>
                       <td className="p-3">
-                        <span className="font-bold text-foreground">{p.grade?.replace("GRADE_", "") || "A"}</span>
-                      </td>
-                      <td className="p-3 font-bold text-foreground">₹{p.payout_amount?.toLocaleString("en-IN")}</td>
-                      <td className="p-3">
-                        <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold text-emerald-500 flex items-center gap-1 w-max">
-                          <CheckCircle className="h-3 w-3" /> Transferred
-                        </span>
+                        {p.status === "COMPLETED" && (
+                          <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold text-emerald-500 flex items-center gap-1 w-max">
+                            <CheckCircle className="h-3 w-3" /> COMPLETED
+                          </span>
+                        )}
+                        {p.status === "PENDING" && (
+                          <span className="rounded bg-amber-500/10 px-2 py-0.5 text-[9px] font-bold text-amber-500 flex items-center gap-1 w-max">
+                            PENDING
+                          </span>
+                        )}
+                        {p.status === "FAILED" && (
+                          <span className="rounded bg-red-500/10 px-2 py-0.5 text-[9px] font-bold text-red-500 flex items-center gap-1 w-max">
+                            FAILED
+                          </span>
+                        )}
                       </td>
                     </tr>
                   ))}
