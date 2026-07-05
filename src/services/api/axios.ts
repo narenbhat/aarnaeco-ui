@@ -1,5 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { eraseCookie } from "../../lib/utils";
+import { setToken, logout } from "../../app/store/authSlice";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api/v1";
 
@@ -11,23 +12,54 @@ export const apiClient = axios.create({
   },
 });
 
-// Helper to get tokens from localStorage
-const getAccessToken = () => localStorage.getItem("access_token");
+/**
+ * Module-level reference to the Redux store, injected by `src/app/store/index.ts`
+ * after the store is created. This avoids circular dependency issues while still
+ * allowing the interceptors to read state.auth.token (in-memory access_token).
+ *
+ * The access_token is stored in Redux state ONLY (never in localStorage) so that
+ * XSS attacks cannot exfiltrate it across page loads. See authSlice.ts for the
+ * full token storage strategy.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let _store: any = null;
+
+export const injectStore = (store: unknown) => {
+  _store = store;
+};
+
+// Read access_token from Redux state (in-memory, not localStorage)
+const getAccessToken = (): string | null => {
+  if (_store) {
+    return _store.getState().auth.token as string | null;
+  }
+  return null;
+};
+
+// refresh_token lives in localStorage as a fallback until the backend
+// issues HttpOnly cookies. See authSlice.ts for the full strategy comment.
 const getRefreshToken = () => localStorage.getItem("refresh_token");
 
-const setTokens = (accessToken: string, refreshToken: string) => {
-  localStorage.setItem("access_token", accessToken);
+const setNewAccessToken = (accessToken: string, refreshToken: string) => {
+  if (_store) {
+    // Dispatch setToken to update Redux state with new access_token (in-memory)
+    _store.dispatch(setToken(accessToken));
+  }
+  // TODO(backend): once backend sets HttpOnly cookie, remove this localStorage write
   localStorage.setItem("refresh_token", refreshToken);
 };
 
 const clearTokens = () => {
-  localStorage.removeItem("access_token");
-  localStorage.removeItem("refresh_token");
-  localStorage.removeItem("user");
+  if (_store) {
+    _store.dispatch(logout());
+  } else {
+    localStorage.removeItem("refresh_token");
+    localStorage.removeItem("user");
+  }
   eraseCookie("user");
 };
 
-// Request Interceptor: Attach bearer token
+// Request Interceptor: Attach bearer token from Redux state (in-memory)
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const token = getAccessToken();
@@ -96,18 +128,18 @@ apiClient.interceptors.response.use(
       }
 
       try {
-        // Run refresh call without bearer auth (or using explicit body)
+        // Run refresh call without bearer auth (uses body refresh_token)
         const refreshResponse = await axios.post(`${API_BASE_URL}/auth/refresh`, {
           refresh_token: refreshToken,
         });
 
         const { access_token, refresh_token } = refreshResponse.data.data;
-        setTokens(access_token, refresh_token);
+        setNewAccessToken(access_token, refresh_token);
 
         processQueue(null, access_token);
         isRefreshing = false;
 
-        // Retry the original request
+        // Retry the original request with the new access_token
         if (originalRequest.headers) {
           originalRequest.headers.Authorization = `Bearer ${access_token}`;
         }
