@@ -4,6 +4,10 @@ import { apiSlice } from "../../services/api/apiSlice";
 import authReducer from "./authSlice";
 import uiReducer from "./uiSlice";
 
+import { injectStore } from "../../services/api/axios";
+import "../../services/api/donorApi";
+import "../../services/api/staffApi";
+
 export const store = configureStore({
   reducer: {
     [apiSlice.reducerPath]: apiSlice.reducer,
@@ -15,6 +19,7 @@ export const store = configureStore({
 });
 
 setupListeners(store.dispatch);
+injectStore(store);
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

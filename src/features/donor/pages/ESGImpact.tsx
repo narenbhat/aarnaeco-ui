@@ -19,36 +19,37 @@ import {
   BarChart,
   Bar,
 } from "recharts";
-import { useGetPickupsQuery } from "../../../services/api/pickupApi";
+import { useGetESGReportQuery } from "../../../services/api/donorApi";
+
 
 const ESGImpact: React.FC = () => {
-  const { data: response, isLoading, refetch } = useGetPickupsQuery({});
+  const { data: response, isLoading, error, refetch } = useGetESGReportQuery();
+  const report = response?.data;
 
-  const pickups = response?.data || [];
-  
-  // Filter pickups that have a payout amount (completed collections)
-  const completedPickups = pickups.filter((p) => p.actual_volume !== null && p.actual_volume !== undefined && (p.status === "COMPLETED" || p.status === "COLLECTED"));
-
-  // Calculate volume sum
-  const totalVolume = completedPickups.reduce((sum, p) => sum + (p.actual_volume || 0), 0);
-
-  // ESG Impact Formulas:
-  // 1 Liter of UCO avoids ~2.5 kg of CO2 (0.0025 tons)
-  const co2Offset = totalVolume * 0.0025;
-  // 1 Liter of UCO protects ~1000 Liters of water bodies
-  const waterSaved = totalVolume * 1000;
-  // 1 Liter of UCO diverts ~0.92 kg of landfill
-  const landfillSoil = totalVolume * 0.92;
-
-  // Generate chart data based on actual volume
+  // Generate mock chart data since backend doesn't provide time series yet
   const carbonOffsetData = [
-    { month: "Jan", co2: 0.2, water: 80 },
-    { month: "Feb", co2: 0.35, water: 140 },
-    { month: "Mar", co2: 0.5, water: 200 },
-    { month: "Apr", co2: 0.72, water: 280 },
-    { month: "May", co2: 0.95, water: 380 },
-    { month: "Jun", co2: Number(co2Offset.toFixed(2)) || 1.13, water: Math.round(waterSaved / 1000) || 450 },
+    { month: "Jan", co2: 0.2, volume: 80 },
+    { month: "Feb", co2: 0.35, volume: 140 },
+    { month: "Mar", co2: 0.5, volume: 200 },
+    { month: "Apr", co2: 0.72, volume: 280 },
+    { month: "May", co2: 0.95, volume: 380 },
+    { month: "Jun", co2: (report?.co2_offset_kg || 0) / 1000 || 1.13, volume: report?.total_volume_liters || 450 },
   ];
+
+  if (error || (!isLoading && !report)) {
+    return (
+      <div className="flex flex-col items-center justify-center p-12 text-center rounded-xl border bg-card shadow-sm h-64">
+        <h2 className="text-xl font-bold tracking-tight mb-2">Data Unavailable</h2>
+        <p className="text-sm text-muted-foreground mb-4">We couldn't load your ESG impact report right now.</p>
+        <button
+          onClick={() => refetch()}
+          className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-md transition-all hover:opacity-90"
+        >
+          <RefreshCw className="h-4 w-4" /> Try Again
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5 w-full">
@@ -77,16 +78,32 @@ const ESGImpact: React.FC = () => {
       </div>
 
       {/* ESG KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {/* Carbon Offset Card */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Total Volume Card */}
         <div className="rounded-xl border bg-card p-4 shadow-sm flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">CO2 Emissions Avoided</span>
+            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Total Volume</span>
             <p className="text-2xl font-bold text-foreground">
-              {isLoading ? "..." : `${co2Offset.toFixed(2)} Tons`}
+              {isLoading ? <div className="h-8 w-24 bg-muted animate-pulse rounded"></div> : `${report?.total_volume_liters.toLocaleString("en-IN") || 0} L`}
+            </p>
+            <span className="text-[10px] text-blue-500 font-semibold flex items-center gap-0.5">
+              Verified UCO collected
+            </span>
+          </div>
+          <div className="rounded-lg bg-blue-500/10 p-3 text-blue-500">
+            <Droplets className="h-6 w-6" />
+          </div>
+        </div>
+
+        {/* CO2 Offset Card */}
+        <div className="rounded-xl border bg-card p-4 shadow-sm flex items-center justify-between">
+          <div className="space-y-1">
+            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">CO2 Offset</span>
+            <p className="text-2xl font-bold text-foreground">
+              {isLoading ? <div className="h-8 w-24 bg-muted animate-pulse rounded"></div> : `${(report?.co2_offset_kg || 0).toLocaleString()} Kg`}
             </p>
             <span className="text-[10px] text-emerald-500 font-semibold flex items-center gap-0.5">
-              Verified offset values &middot; ESG Standard
+              Verified offset values
             </span>
           </div>
           <div className="rounded-lg bg-emerald-500/10 p-3 text-emerald-500">
@@ -94,31 +111,31 @@ const ESGImpact: React.FC = () => {
           </div>
         </div>
 
-        {/* Water Saved Card */}
+        {/* Earnings Card */}
         <div className="rounded-xl border bg-card p-4 shadow-sm flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Water Bodies Protected</span>
+            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Total Earnings</span>
             <p className="text-2xl font-bold text-foreground">
-              {isLoading ? "..." : `${waterSaved.toLocaleString("en-IN")} L`}
+              {isLoading ? <div className="h-8 w-24 bg-muted animate-pulse rounded"></div> : `$${report?.total_earnings.toLocaleString("en-US") || 0}`}
             </p>
-            <span className="text-[10px] text-blue-500 font-semibold">Protected from grease blocks</span>
+            <span className="text-[10px] text-violet-500 font-semibold">Incentives paid out</span>
           </div>
-          <div className="rounded-lg bg-blue-500/10 p-3 text-blue-500">
-            <Droplets className="h-6 w-6" />
+          <div className="rounded-lg bg-violet-500/10 p-3 text-violet-500">
+            <Award className="h-6 w-6" />
           </div>
         </div>
 
-        {/* Landfill Diverted Card */}
+        {/* Pickups Card */}
         <div className="rounded-xl border bg-card p-4 shadow-sm flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Landfill Soil Diversion</span>
+            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Total Pickups</span>
             <p className="text-2xl font-bold text-foreground">
-              {isLoading ? "..." : `${landfillSoil.toFixed(1)} Kg`}
+              {isLoading ? <div className="h-8 w-24 bg-muted animate-pulse rounded"></div> : `${report?.pickup_count || 0}`}
             </p>
-            <span className="text-[10px] text-violet-500 font-semibold">100% converted to biofuel</span>
+            <span className="text-[10px] text-amber-500 font-semibold">Completed successful pickups</span>
           </div>
-          <div className="rounded-lg bg-violet-500/10 p-3 text-violet-500">
-            <Trash2 className="h-6 w-6" />
+          <div className="rounded-lg bg-amber-500/10 p-3 text-amber-500">
+            <RefreshCw className="h-6 w-6" />
           </div>
         </div>
       </div>
@@ -149,11 +166,11 @@ const ESGImpact: React.FC = () => {
           </div>
         </div>
 
-        {/* Water Protected Bar Chart */}
+        {/* Volume Bar Chart */}
         <div className="rounded-xl border bg-card p-4 shadow-sm flex flex-col gap-4">
           <div>
-            <h2 className="text-sm font-bold tracking-tight">Water Saved Ledger (Thousand Liters)</h2>
-            <p className="text-[10px] text-muted-foreground">Volume of fresh water protected from grease contamination.</p>
+            <h2 className="text-sm font-bold tracking-tight">Volume Collected (Liters)</h2>
+            <p className="text-[10px] text-muted-foreground">Volume of UCO sustainably collected.</p>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -161,7 +178,7 @@ const ESGImpact: React.FC = () => {
                 <XAxis dataKey="month" stroke="#888888" fontSize={11} tickLine={false} axisLine={false} />
                 <YAxis stroke="#888888" fontSize={11} tickLine={false} axisLine={false} />
                 <Tooltip />
-                <Bar dataKey="water" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="volume" fill="#3b82f6" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
