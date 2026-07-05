@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { LogoSpinner } from "../../../components/common/LogoSpinner";
+import { SkeletonTable } from "../../../components/ui/SkeletonTable";
 
 const PickupList: React.FC = () => {
   const { user } = useSelector((state: RootState) => state.auth);
@@ -196,8 +197,8 @@ const PickupList: React.FC = () => {
 
       {/* Main Pickups Display Grid */}
       {isLoading ? (
-        <div className="flex items-center justify-center h-64">
-          <LogoSpinner size={40} />
+        <div className="mt-4">
+          <SkeletonTable columns={3} rows={4} />
         </div>
       ) : pickups.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-64 border rounded-2xl bg-card p-6 text-center">

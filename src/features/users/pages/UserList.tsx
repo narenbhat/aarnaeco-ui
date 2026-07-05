@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDate } from "../../../lib/utils";
+import { SkeletonTable } from "../../../components/ui/SkeletonTable";
 
 // Create User Validation Schema
 const createUserSchema = zod.object({
@@ -281,10 +282,8 @@ const UserList: React.FC = () => {
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-xs text-muted-foreground">
-                    <div className="flex justify-center items-center gap-2">
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" /> Loading users list...
-                    </div>
+                  <td colSpan={7} className="py-2 text-center">
+                    <SkeletonTable columns={7} rows={5} />
                   </td>
                 </tr>
               ) : usersList.length === 0 ? (

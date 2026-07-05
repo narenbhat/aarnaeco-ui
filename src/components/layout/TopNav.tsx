@@ -5,6 +5,7 @@ import { RootState } from "../../app/store";
 import { logout } from "../../app/store/authSlice";
 import { setTheme, toggleMobileSidebar, ThemeMode } from "../../app/store/uiSlice";
 import { Sun, Moon, Laptop, LogOut, User as UserIcon, Settings as SettingsIcon, Menu, Search, Command } from "lucide-react";
+import { NotificationBell } from "../../features/notifications/NotificationBell";
 
 const TopNav: React.FC = () => {
   const navigate = useNavigate();
@@ -95,6 +96,8 @@ const TopNav: React.FC = () => {
             <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" /> Complete Setup
           </Link>
         )}
+
+        <NotificationBell />
 
         {/* Theme Toggle Button Group */}
         <div className="flex items-center rounded-xl border border-border/40 bg-muted/30 p-1 gap-1">

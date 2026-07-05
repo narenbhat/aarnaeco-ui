@@ -7,6 +7,7 @@ import uiReducer from "./uiSlice";
 import { injectStore } from "../../services/api/axios";
 import "../../services/api/donorApi";
 import "../../services/api/staffApi";
+import "../../services/api/notificationApi";
 
 export const store = configureStore({
   reducer: {

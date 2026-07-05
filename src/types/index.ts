@@ -177,3 +177,12 @@ export interface CommunityStreamItem {
   time: string;
   impact: string;
 }
+
+export interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  read: boolean;
+  created_at: string;
+  type: 'pickup' | 'dispute' | 'auction' | 'system';
+}
