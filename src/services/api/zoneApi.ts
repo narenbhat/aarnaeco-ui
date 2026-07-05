@@ -80,12 +80,14 @@ export const zoneApi = apiSlice.injectEndpoints({
         method: "GET",
         params: params || undefined,
       }),
+      providesTags: ["ZoneAnalytics"],
     }),
     getZoneConfig: builder.query<APIResponse<any[]>, void>({
       query: () => ({
         url: "/zone/config",
         method: "GET",
       }),
+      providesTags: ["ZoneConfig"],
     }),
     updateZoneConfig: builder.mutation<APIResponse<any>, any>({
       query: (data) => ({
@@ -93,6 +95,7 @@ export const zoneApi = apiSlice.injectEndpoints({
         method: "PUT",
         data,
       }),
+      invalidatesTags: ["ZoneConfig"],
     }),
     createZoneConfig: builder.mutation<APIResponse<any>, any>({
       query: (data) => ({
@@ -100,12 +103,14 @@ export const zoneApi = apiSlice.injectEndpoints({
         method: "POST",
         data,
       }),
+      invalidatesTags: ["ZoneConfig"],
     }),
     deleteZoneConfig: builder.mutation<APIResponse<any>, string>({
       query: (id) => ({
         url: `/zone/config/${id}`,
         method: "DELETE",
       }),
+      invalidatesTags: ["ZoneConfig"],
     }),
     getZoneCompliance: builder.query<APIResponse<any>, { zone_id?: string } | void>({
       query: (params) => ({
@@ -113,6 +118,7 @@ export const zoneApi = apiSlice.injectEndpoints({
         method: "GET",
         params: params || undefined,
       }),
+      providesTags: ["ZoneCompliance"],
     }),
     getZoneRequests: builder.query<APIResponse<any[]>, { zone_id?: string } | void>({
       query: (params) => ({

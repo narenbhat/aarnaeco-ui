@@ -160,13 +160,14 @@ export const warehouseApi = apiSlice.injectEndpoints({
         method: "POST",
         data,
       }),
-      invalidatesTags: ["Tanks"],
+      invalidatesTags: ["Tanks", "Manifests"],
     }),
     listManifests: builder.query<APIResponse<OutboundManifest[]>, void>({
       query: () => ({
         url: "/warehouse/manifests",
         method: "GET",
       }),
+      providesTags: ["Manifests"],
     }),
     submitReconciliation: builder.mutation<APIResponse<StockReconciliation>, ReconciliationRequest>({
       query: (data) => ({
@@ -174,13 +175,14 @@ export const warehouseApi = apiSlice.injectEndpoints({
         method: "POST",
         data,
       }),
-      invalidatesTags: ["Tanks"],
+      invalidatesTags: ["Tanks", "Reconciliations"],
     }),
     listReconciliations: builder.query<APIResponse<StockReconciliation[]>, void>({
       query: () => ({
         url: "/warehouse/reconciliation",
         method: "GET",
       }),
+      providesTags: ["Reconciliations"],
     }),
     logEmergency: builder.mutation<APIResponse<EmergencyIncident>, EmergencyRequest>({
       query: (data) => ({
@@ -195,13 +197,14 @@ export const warehouseApi = apiSlice.injectEndpoints({
         method: "POST",
         data,
       }),
-      invalidatesTags: ["Tanks"],
+      invalidatesTags: ["Tanks", "Transfers"],
     }),
     listTransfers: builder.query<APIResponse<InterWarehouseTransfer[]>, void>({
       query: () => ({
         url: "/warehouse/transfers",
         method: "GET",
       }),
+      providesTags: ["Transfers"],
     }),
   }),
 });
