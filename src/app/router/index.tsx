@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../store";
 import { hasPermission } from "../../lib/utils";
 import { LogoSpinner } from "../../components/common/LogoSpinner";
+import { ErrorBoundary } from "../../components/common/ErrorBoundary";
 
 // Lazy-loaded Pages
 const Login = lazy(() => import("../../features/auth/pages/Login"));
@@ -139,7 +140,8 @@ const LoadingScreen = () => (
 export const AppRouter = () => {
   return (
     <BrowserRouter>
-      <Suspense fallback={<LoadingScreen />}>
+      <ErrorBoundary>
+        <Suspense fallback={<LoadingScreen />}>
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<RootRedirect />} />
@@ -265,6 +267,7 @@ export const AppRouter = () => {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 };
