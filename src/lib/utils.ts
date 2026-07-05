@@ -22,10 +22,14 @@ export function formatDate(dateString: string): string {
 export function hasPermission(
   userRoles: string[],
   userPermissions: string[],
-  requiredPermissions: string[]
+  requiredPermissions: string[],
+  mode: 'any' | 'all' = 'any'
 ): boolean {
   if (userRoles.includes("SUPER_ADMIN")) {
     return true;
+  }
+  if (mode === 'all') {
+    return requiredPermissions.every((perm) => userPermissions.includes(perm));
   }
   return requiredPermissions.some((perm) => userPermissions.includes(perm));
 }

@@ -115,9 +115,10 @@ export const SuspendedGuard = () => {
 // Permission Guard Wrapper
 interface PermissionGuardProps {
   allowedPermissions: string[];
+  mode?: 'any' | 'all';
 }
 
-export const PermissionGuard: React.FC<PermissionGuardProps> = ({ allowedPermissions }) => {
+export const PermissionGuard: React.FC<PermissionGuardProps> = ({ allowedPermissions, mode = 'any' }) => {
   const { user } = useSelector((state: RootState) => state.auth);
 
   if (!user) return <Navigate to="/login" replace />;
@@ -125,7 +126,7 @@ export const PermissionGuard: React.FC<PermissionGuardProps> = ({ allowedPermiss
   const userRoles = user.roles || [];
   const userPermissions = user.permissions || [];
 
-  const isAuthorized = hasPermission(userRoles, userPermissions, allowedPermissions);
+  const isAuthorized = hasPermission(userRoles, userPermissions, allowedPermissions, mode);
 
   return isAuthorized ? <Outlet /> : <Navigate to="/403" replace />;
 };
@@ -212,7 +213,7 @@ export const AppRouter = () => {
               </Route>
 
               {/* Users management */}
-              <Route element={<PermissionGuard allowedPermissions={["READ_USER", "CREATE_USER", "UPDATE_USER", "DELETE_USER"]} />}>
+              <Route element={<PermissionGuard allowedPermissions={["READ_USER", "CREATE_USER", "UPDATE_USER", "DELETE_USER"]} mode="any" />}>
                 <Route path="/users" element={<UserList />} />
               </Route>
 
