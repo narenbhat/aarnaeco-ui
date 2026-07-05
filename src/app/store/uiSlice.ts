@@ -8,9 +8,27 @@ interface UIState {
   mobileSidebarOpen: boolean;
 }
 
+const initialTheme = (localStorage.getItem("theme") as ThemeMode) || "system";
+
+const applyThemeToDOM = (theme: ThemeMode) => {
+  if (typeof window === "undefined") return;
+  const root = window.document.documentElement;
+  root.classList.remove("light", "dark");
+  
+  if (theme === "system") {
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    root.classList.add(systemTheme);
+  } else {
+    root.classList.add(theme);
+  }
+};
+
+// Initialize theme on app startup
+applyThemeToDOM(initialTheme);
+
 const initialState: UIState = {
   sidebarCollapsed: false,
-  theme: (localStorage.getItem("theme") as ThemeMode) || "system",
+  theme: initialTheme,
   mobileSidebarOpen: false,
 };
 
@@ -33,16 +51,7 @@ const uiSlice = createSlice({
     setTheme: (state, action: PayloadAction<ThemeMode>) => {
       state.theme = action.payload;
       localStorage.setItem("theme", action.payload);
-      
-      const root = window.document.documentElement;
-      root.classList.remove("light", "dark");
-      
-      if (action.payload === "system") {
-        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        root.classList.add(systemTheme);
-      } else {
-        root.classList.add(action.payload);
-      }
+      applyThemeToDOM(action.payload);
     },
   },
 });
