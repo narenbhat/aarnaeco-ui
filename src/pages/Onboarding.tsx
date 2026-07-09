@@ -61,6 +61,16 @@ const Onboarding: React.FC = () => {
     license_expiry: "",
     insurance_expiry: "",
     notificationsEnabled: true,
+
+    // New collector document fields
+    driving_license_number: "",
+    driving_license_doc_url: "",
+    rc_number: "",
+    rc_doc_url: "",
+    vehicle_number: "",
+    vehicle_doc_url: "",
+    insurance_number: "",
+    insurance_doc_url: "",
   });
 
   const roles = user?.roles || [];
@@ -124,6 +134,14 @@ const Onboarding: React.FC = () => {
         latitude: user.current_latitude || 13.0012,
         longitude: user.current_longitude || 80.2565,
         zoneId: user.zone_ids && user.zone_ids.length > 0 ? user.zone_ids[0] : "",
+        driving_license_number: user.driving_license_number || user.kyc_number || "",
+        driving_license_doc_url: user.driving_license_doc_url || "",
+        rc_number: user.rc_number || "",
+        rc_doc_url: user.rc_doc_url || "",
+        vehicle_number: user.vehicle_number || "",
+        vehicle_doc_url: user.vehicle_doc_url || "",
+        insurance_number: user.insurance_number || "",
+        insurance_doc_url: user.insurance_doc_url || "",
       }));
     }
   }, [user, navigate, primaryRole]);
@@ -214,6 +232,18 @@ const Onboarding: React.FC = () => {
         toast.error("License Expiry Date is required");
         return;
       }
+      if (!formData.rc_number || !formData.rc_number.trim()) {
+        toast.error("RC Number is required");
+        return;
+      }
+      if (!formData.vehicle_number || !formData.vehicle_number.trim()) {
+        toast.error("Vehicle Number is required");
+        return;
+      }
+      if (!formData.insurance_number || !formData.insurance_number.trim()) {
+        toast.error("Insurance Policy Number is required");
+        return;
+      }
       if (!formData.insurance_expiry) {
         toast.error("Vehicle Insurance Expiry Date is required");
         return;
@@ -290,6 +320,14 @@ const Onboarding: React.FC = () => {
       data.pincode = formData.pincode;
       data.kyc_type = "DL";
       data.kyc_number = formData.kycNumber;
+      data.driving_license_number = formData.kycNumber;
+      data.driving_license_doc_url = formData.driving_license_doc_url || "https://images.unsplash.com/photo-1554774853-aae0a22c8aa4?auto=format&fit=crop&q=80&w=600";
+      data.rc_number = formData.rc_number;
+      data.rc_doc_url = formData.rc_doc_url || "https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&q=80&w=600";
+      data.vehicle_number = formData.vehicle_number;
+      data.vehicle_doc_url = formData.vehicle_doc_url || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=600";
+      data.insurance_number = formData.insurance_number;
+      data.insurance_doc_url = formData.insurance_doc_url || "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&q=80&w=600";
       if (formData.license_expiry) {
         data.license_expiry = new Date(formData.license_expiry).toISOString();
       }

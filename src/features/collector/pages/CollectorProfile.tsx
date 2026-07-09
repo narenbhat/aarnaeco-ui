@@ -32,12 +32,41 @@ const CollectorProfile: React.FC = () => {
   const [pushNotifications, setPushNotifications] = useState(true);
   const [selectedLanguage, setSelectedLanguage] = useState("english");
 
-  // Mock document status
-  const [documents, setDocuments] = useState([
-    { id: "dl", name: "Driver's License (DL)", status: "VERIFIED", expiry: "2029-12-31" },
-    { id: "insurance", name: "Commercial Vehicle Insurance", status: "VERIFIED", expiry: "2027-04-15" },
-    { id: "id", name: "Aadhaar Card / ID Proof", status: "VERIFIED", expiry: "N/A" },
-  ]);
+  // Dynamic documents from user object
+  const documents = [
+    {
+      id: "dl",
+      name: "Driver's License (DL)",
+      number: user?.driving_license_number || user?.kyc_number || "Not Provided",
+      expiry: user?.license_expiry ? new Date(user.license_expiry).toLocaleDateString() : "N/A",
+      url: user?.driving_license_doc_url,
+      status: user?.driving_license_number || user?.kyc_number ? "VERIFIED" : "PENDING",
+    },
+    {
+      id: "rc",
+      name: "Registration Certificate (RC)",
+      number: user?.rc_number || "Not Provided",
+      expiry: "N/A",
+      url: user?.rc_doc_url,
+      status: user?.rc_number ? "VERIFIED" : "PENDING",
+    },
+    {
+      id: "vehicle",
+      name: "Vehicle Plate Proof",
+      number: user?.vehicle_number || "Not Provided",
+      expiry: "N/A",
+      url: user?.vehicle_doc_url,
+      status: user?.vehicle_number ? "VERIFIED" : "PENDING",
+    },
+    {
+      id: "insurance",
+      name: "Commercial Vehicle Insurance",
+      number: user?.insurance_number || "Not Provided",
+      expiry: user?.insurance_expiry ? new Date(user.insurance_expiry).toLocaleDateString() : "N/A",
+      url: user?.insurance_doc_url,
+      status: user?.insurance_number ? "VERIFIED" : "PENDING",
+    },
+  ];
 
   // Mock Training Courses
   const trainingModules = [
@@ -144,7 +173,7 @@ const CollectorProfile: React.FC = () => {
             <div className="space-y-3 text-xs">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Mobile Phone:</span>
-                <span className="font-bold text-foreground">+91 98765 43210</span>
+                <span className="font-bold text-foreground">{user?.phone || "+91 98765 43210"}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Registered Email:</span>
@@ -176,7 +205,7 @@ const CollectorProfile: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Registration Plate:</span>
-                <span className="font-mono font-bold text-foreground">TN-09-XY-8874</span>
+                <span className="font-mono font-bold text-foreground">{user?.vehicle_number || "TN-09-XY-8874"}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Liters Capacity limit:</span>
@@ -184,7 +213,9 @@ const CollectorProfile: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Insurance Validity:</span>
-                <span className="font-bold text-emerald-500">Active (Expiry 15 Apr 2027)</span>
+                <span className={`font-bold ${user?.insurance_expiry ? "text-emerald-500" : "text-amber-500"}`}>
+                  {user?.insurance_expiry ? `Active (Expiry ${new Date(user.insurance_expiry).toLocaleDateString()})` : "Not Provided"}
+                </span>
               </div>
             </div>
           </div>
@@ -327,13 +358,26 @@ const CollectorProfile: React.FC = () => {
                   <div>
                     <p className="font-semibold text-foreground">{doc.name}</p>
                     <p className="text-[9px] text-muted-foreground mt-0.5">
-                      Expiry: {doc.expiry}
+                      Number: <span className="font-mono text-foreground font-bold">{doc.number}</span> · Expiry: {doc.expiry}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-emerald-500/10 text-emerald-500 px-1.5 py-0.5 text-[8px] font-bold">
+                    <span className={`rounded px-1.5 py-0.5 text-[8px] font-bold ${
+                      doc.status === "VERIFIED" ? "bg-emerald-500/10 text-emerald-500" : "bg-amber-500/10 text-amber-500"
+                    }`}>
                       {doc.status}
                     </span>
+                    {doc.url && (
+                      <a
+                        href={doc.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded p-1 hover:bg-muted text-primary hover:text-primary/80"
+                        title="View Document Scan"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                      </a>
+                    )}
                     <button
                       onClick={() => handleDocumentUpload(doc.id)}
                       className="rounded p-1 hover:bg-muted text-muted-foreground hover:text-foreground"

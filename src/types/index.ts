@@ -24,6 +24,14 @@ export interface User {
   current_longitude?: number;
   license_expiry?: string;
   insurance_expiry?: string;
+  driving_license_number?: string;
+  driving_license_doc_url?: string;
+  rc_number?: string;
+  rc_doc_url?: string;
+  vehicle_number?: string;
+  vehicle_doc_url?: string;
+  insurance_number?: string;
+  insurance_doc_url?: string;
   created_at: string;
   updated_at: string;
 }
