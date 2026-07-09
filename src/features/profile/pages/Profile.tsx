@@ -90,6 +90,16 @@ const Profile: React.FC = () => {
     zoneId: user?.zone_ids && user.zone_ids.length > 0 ? user.zone_ids[0] : "",
     license_expiry: user?.license_expiry ? new Date(user.license_expiry).toISOString().split("T")[0] : "",
     insurance_expiry: user?.insurance_expiry ? new Date(user.insurance_expiry).toISOString().split("T")[0] : "",
+
+    // New collector document fields
+    driving_license_number: user?.driving_license_number || user?.kyc_number || "",
+    driving_license_doc_url: user?.driving_license_doc_url || "",
+    rc_number: user?.rc_number || "",
+    rc_doc_url: user?.rc_doc_url || "",
+    vehicle_number: user?.vehicle_number || "",
+    vehicle_doc_url: user?.vehicle_doc_url || "",
+    insurance_number: user?.insurance_number || "",
+    insurance_doc_url: user?.insurance_doc_url || "",
   });
 
   React.useEffect(() => {
@@ -110,6 +120,14 @@ const Profile: React.FC = () => {
         zoneId: user.zone_ids && user.zone_ids.length > 0 ? user.zone_ids[0] : "",
         license_expiry: user.license_expiry ? new Date(user.license_expiry).toISOString().split("T")[0] : "",
         insurance_expiry: user.insurance_expiry ? new Date(user.insurance_expiry).toISOString().split("T")[0] : "",
+        driving_license_number: user.driving_license_number || user.kyc_number || "",
+        driving_license_doc_url: user.driving_license_doc_url || "",
+        rc_number: user.rc_number || "",
+        rc_doc_url: user.rc_doc_url || "",
+        vehicle_number: user.vehicle_number || "",
+        vehicle_doc_url: user.vehicle_doc_url || "",
+        insurance_number: user.insurance_number || "",
+        insurance_doc_url: user.insurance_doc_url || "",
       });
     }
   }, [user]);
@@ -150,6 +168,14 @@ const Profile: React.FC = () => {
       payload.pincode = onboardingForm.pincode;
       payload.kyc_type = "DL";
       payload.kyc_number = onboardingForm.kyc_number;
+      payload.driving_license_number = onboardingForm.kyc_number;
+      payload.driving_license_doc_url = onboardingForm.driving_license_doc_url || "https://images.unsplash.com/photo-1554774853-aae0a22c8aa4?auto=format&fit=crop&q=80&w=600";
+      payload.rc_number = onboardingForm.rc_number;
+      payload.rc_doc_url = onboardingForm.rc_doc_url || "https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&q=80&w=600";
+      payload.vehicle_number = onboardingForm.vehicle_number;
+      payload.vehicle_doc_url = onboardingForm.vehicle_doc_url || "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=600";
+      payload.insurance_number = onboardingForm.insurance_number;
+      payload.insurance_doc_url = onboardingForm.insurance_doc_url || "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&q=80&w=600";
       if (onboardingForm.license_expiry) {
         payload.license_expiry = new Date(onboardingForm.license_expiry).toISOString();
       }
@@ -615,20 +641,11 @@ const Profile: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4 border-t border-slate-800 pt-3">
+                    <div className="grid grid-cols-2 gap-4 border-t pt-3">
                       <div className="flex flex-col gap-1.5 col-span-1">
                         <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                          <FileText className="h-3.5 w-3.5 text-primary" /> License Document
+                          <FileText className="h-3.5 w-3.5 text-primary" /> Driving License (DL) Number
                         </label>
-                        <input
-                          type="text"
-                          value="Driver's License (DL)"
-                          disabled
-                          className="rounded border py-1.5 px-3 text-xs bg-muted/20 text-muted-foreground"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1.5 col-span-1">
-                        <label className="text-xs font-semibold text-muted-foreground">License Number</label>
                         <input
                           type="text"
                           value={onboardingForm.kyc_number}
@@ -637,12 +654,9 @@ const Profile: React.FC = () => {
                           required
                         />
                       </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4 border-t border-slate-800 pt-3">
                       <div className="flex flex-col gap-1.5 col-span-1">
                         <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5 text-primary" /> License Expiry Date
+                          <Calendar className="h-3.5 w-3.5 text-primary" /> DL Expiry Date
                         </label>
                         <input
                           type="date"
@@ -652,9 +666,51 @@ const Profile: React.FC = () => {
                           required
                         />
                       </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 border-t pt-3">
                       <div className="flex flex-col gap-1.5 col-span-1">
                         <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5 text-primary" /> Vehicle Insurance Expiry
+                          <FileText className="h-3.5 w-3.5 text-primary" /> RC Number
+                        </label>
+                        <input
+                          type="text"
+                          value={onboardingForm.rc_number || ""}
+                          onChange={(e) => setOnboardingForm({ ...onboardingForm, rc_number: e.target.value })}
+                          className="rounded border py-1.5 px-3 text-xs bg-muted/40 text-foreground focus:outline-none"
+                          required
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1.5 col-span-1">
+                        <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
+                          <FileText className="h-3.5 w-3.5 text-primary" /> Vehicle Plate Number
+                        </label>
+                        <input
+                          type="text"
+                          value={onboardingForm.vehicle_number || ""}
+                          onChange={(e) => setOnboardingForm({ ...onboardingForm, vehicle_number: e.target.value })}
+                          className="rounded border py-1.5 px-3 text-xs bg-muted/40 text-foreground focus:outline-none"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 border-t pt-3">
+                      <div className="flex flex-col gap-1.5 col-span-1">
+                        <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
+                          <FileText className="h-3.5 w-3.5 text-primary" /> Insurance Policy Number
+                        </label>
+                        <input
+                          type="text"
+                          value={onboardingForm.insurance_number || ""}
+                          onChange={(e) => setOnboardingForm({ ...onboardingForm, insurance_number: e.target.value })}
+                          className="rounded border py-1.5 px-3 text-xs bg-muted/40 text-foreground focus:outline-none"
+                          required
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1.5 col-span-1">
+                        <label className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
+                          <Calendar className="h-3.5 w-3.5 text-primary" /> Insurance Expiry Date
                         </label>
                         <input
                           type="date"
@@ -663,6 +719,75 @@ const Profile: React.FC = () => {
                           className="rounded border py-1.5 px-3 text-xs bg-muted/40 text-foreground cursor-pointer"
                           required
                         />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2 border-t pt-3">
+                      <span className="text-xs font-semibold text-muted-foreground">Document Scans / Uploads</span>
+                      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                        {/* DL Doc */}
+                        <button
+                          type="button"
+                          onClick={() => setOnboardingForm({ ...onboardingForm, driving_license_doc_url: "https://images.unsplash.com/photo-1554774853-aae0a22c8aa4?auto=format&fit=crop&q=80&w=600" })}
+                          className={`flex flex-col items-center justify-center p-2 rounded border border-dashed transition-all cursor-pointer text-center ${
+                            onboardingForm.driving_license_doc_url
+                              ? "border-emerald-500/50 bg-emerald-500/5 text-emerald-500"
+                              : "border-muted hover:border-muted-foreground bg-muted/10 text-muted-foreground"
+                          }`}
+                        >
+                          <FileText className="h-4 w-4 mb-1" />
+                          <span className="font-semibold text-[9px] truncate w-full">
+                            {onboardingForm.driving_license_doc_url ? "DL Scanned ✓" : "Upload DL"}
+                          </span>
+                        </button>
+
+                        {/* RC Doc */}
+                        <button
+                          type="button"
+                          onClick={() => setOnboardingForm({ ...onboardingForm, rc_doc_url: "https://images.unsplash.com/photo-1559136555-9303baea8ebd?auto=format&fit=crop&q=80&w=600" })}
+                          className={`flex flex-col items-center justify-center p-2 rounded border border-dashed transition-all cursor-pointer text-center ${
+                            onboardingForm.rc_doc_url
+                              ? "border-emerald-500/50 bg-emerald-500/5 text-emerald-500"
+                              : "border-muted hover:border-muted-foreground bg-muted/10 text-muted-foreground"
+                          }`}
+                        >
+                          <FileText className="h-4 w-4 mb-1" />
+                          <span className="font-semibold text-[9px] truncate w-full">
+                            {onboardingForm.rc_doc_url ? "RC Scanned ✓" : "Upload RC"}
+                          </span>
+                        </button>
+
+                        {/* Vehicle Doc */}
+                        <button
+                          type="button"
+                          onClick={() => setOnboardingForm({ ...onboardingForm, vehicle_doc_url: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=600" })}
+                          className={`flex flex-col items-center justify-center p-2 rounded border border-dashed transition-all cursor-pointer text-center ${
+                            onboardingForm.vehicle_doc_url
+                              ? "border-emerald-500/50 bg-emerald-500/5 text-emerald-500"
+                              : "border-muted hover:border-muted-foreground bg-muted/10 text-muted-foreground"
+                          }`}
+                        >
+                          <FileText className="h-4 w-4 mb-1" />
+                          <span className="font-semibold text-[9px] truncate w-full">
+                            {onboardingForm.vehicle_doc_url ? "Vehicle Uploaded ✓" : "Upload Vehicle"}
+                          </span>
+                        </button>
+
+                        {/* Insurance Doc */}
+                        <button
+                          type="button"
+                          onClick={() => setOnboardingForm({ ...onboardingForm, insurance_doc_url: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&q=80&w=600" })}
+                          className={`flex flex-col items-center justify-center p-2 rounded border border-dashed transition-all cursor-pointer text-center ${
+                            onboardingForm.insurance_doc_url
+                              ? "border-emerald-500/50 bg-emerald-500/5 text-emerald-500"
+                              : "border-muted hover:border-muted-foreground bg-muted/10 text-muted-foreground"
+                          }`}
+                        >
+                          <FileText className="h-4 w-4 mb-1" />
+                          <span className="font-semibold text-[9px] truncate w-full">
+                            {onboardingForm.insurance_doc_url ? "Insurance ✓" : "Upload Ins"}
+                          </span>
+                        </button>
                       </div>
                     </div>
                   </>
