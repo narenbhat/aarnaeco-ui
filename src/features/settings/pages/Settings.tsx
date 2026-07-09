@@ -30,7 +30,7 @@ const Settings: React.FC = () => {
     if (pricingResponse?.data && pricingResponse.data.length > 0) {
       const p: { [key: string]: number } = {};
       pricingResponse.data.forEach(r => {
-        p[r.grade] = r.price_per_liter;
+        p[r.grade] = r.price_per_l;
       });
       setPrices(prev => ({ ...prev, ...p }));
     }
@@ -42,7 +42,7 @@ const Settings: React.FC = () => {
   };
 
   const handleSavePricing = async () => {
-    const rules = Object.keys(prices).map(grade => ({ grade, price_per_liter: prices[grade] }));
+    const rules = Object.keys(prices).map(grade => ({ grade, price_per_l: prices[grade] }));
     try {
       await updatePricing(rules).unwrap();
       toast.success("Pricing rules updated successfully!");

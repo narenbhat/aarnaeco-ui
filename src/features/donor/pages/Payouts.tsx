@@ -182,16 +182,16 @@ const Payouts: React.FC = () => {
                 <tbody>
                   {payouts.map((p) => (
                     <tr key={p.id} className="border-b hover:bg-muted/10 transition-colors">
-                      <td className="p-3 font-mono font-semibold text-primary truncate max-w-[150px]" title={p.reference_number}>{p.reference_number}</td>
+                      <td className="p-3 font-mono font-semibold text-primary truncate max-w-[150px]" title={p.transaction_reference}>{p.transaction_reference}</td>
                       <td className="p-3 text-muted-foreground">
-                        {new Date(p.date).toLocaleDateString("en-IN", {
+                        {new Date(p.created_at).toLocaleDateString("en-IN", {
                           month: "short",
                           day: "numeric",
                           year: "numeric",
                         })}
                       </td>
                       <td className="p-3 font-bold text-foreground">₹{p.amount?.toLocaleString("en-IN")}</td>
-                      <td className="p-3 text-muted-foreground">{p.gateway}</td>
+                      <td className="p-3 text-muted-foreground">{p.payment_gateway}</td>
                       <td className="p-3">
                         {p.status === "COMPLETED" && (
                           <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold text-emerald-500 flex items-center gap-1 w-max">

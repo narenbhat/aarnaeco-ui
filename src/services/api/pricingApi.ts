@@ -3,7 +3,7 @@ import { APIResponse } from "../../types";
 
 export interface PricingRule {
   grade: string;
-  price_per_liter: number;
+  price_per_l: number;
 }
 
 export const pricingApi = apiSlice.injectEndpoints({
