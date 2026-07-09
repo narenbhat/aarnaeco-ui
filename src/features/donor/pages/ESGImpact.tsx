@@ -33,7 +33,7 @@ const ESGImpact: React.FC = () => {
     { month: "Mar", co2: 0.5, volume: 200 },
     { month: "Apr", co2: 0.72, volume: 280 },
     { month: "May", co2: 0.95, volume: 380 },
-    { month: "Jun", co2: (report?.co2_offset_kg || 0) / 1000 || 1.13, volume: report?.total_volume_liters || 450 },
+    { month: "Jun", co2: (report?.co2_offset || 0) / 1000 || 1.13, volume: report?.total_volume || 450 },
   ];
 
   if (error || (!isLoading && !report)) {
@@ -84,7 +84,7 @@ const ESGImpact: React.FC = () => {
           <div className="space-y-1">
             <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Total Volume</span>
             <p className="text-2xl font-bold text-foreground">
-              {isLoading ? <div className="h-8 w-24 bg-muted animate-pulse rounded"></div> : `${report?.total_volume_liters.toLocaleString("en-IN") || 0} L`}
+              {isLoading ? <div className="h-8 w-24 bg-muted animate-pulse rounded"></div> : `${report?.total_volume.toLocaleString("en-IN") || 0} L`}
             </p>
             <span className="text-[10px] text-blue-500 font-semibold flex items-center gap-0.5">
               Verified UCO collected
@@ -100,7 +100,7 @@ const ESGImpact: React.FC = () => {
           <div className="space-y-1">
             <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">CO2 Offset</span>
             <p className="text-2xl font-bold text-foreground">
-              {isLoading ? <div className="h-8 w-24 bg-muted animate-pulse rounded"></div> : `${(report?.co2_offset_kg || 0).toLocaleString()} Kg`}
+              {isLoading ? <div className="h-8 w-24 bg-muted animate-pulse rounded"></div> : `${(report?.co2_offset || 0).toLocaleString()} Kg`}
             </p>
             <span className="text-[10px] text-emerald-500 font-semibold flex items-center gap-0.5">
               Verified offset values
@@ -116,7 +116,7 @@ const ESGImpact: React.FC = () => {
           <div className="space-y-1">
             <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Total Earnings</span>
             <p className="text-2xl font-bold text-foreground">
-              {isLoading ? <div className="h-8 w-24 bg-muted animate-pulse rounded"></div> : `$${report?.total_earnings.toLocaleString("en-US") || 0}`}
+              {isLoading ? <div className="h-8 w-24 bg-muted animate-pulse rounded"></div> : `$${report?.money_earned.toLocaleString("en-US") || 0}`}
             </p>
             <span className="text-[10px] text-violet-500 font-semibold">Incentives paid out</span>
           </div>
@@ -130,7 +130,7 @@ const ESGImpact: React.FC = () => {
           <div className="space-y-1">
             <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider block">Total Pickups</span>
             <p className="text-2xl font-bold text-foreground">
-              {isLoading ? <div className="h-8 w-24 bg-muted animate-pulse rounded"></div> : `${report?.pickup_count || 0}`}
+              {isLoading ? <div className="h-8 w-24 bg-muted animate-pulse rounded"></div> : `${report?.pickups || 0}`}
             </p>
             <span className="text-[10px] text-amber-500 font-semibold">Completed successful pickups</span>
           </div>

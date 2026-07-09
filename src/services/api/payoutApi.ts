@@ -4,9 +4,9 @@ import { APIResponse } from "../../types";
 export interface Payout {
   id: string;
   amount: number;
-  date: string;
-  reference_number: string;
-  gateway: string;
+  created_at: string;
+  transaction_reference: string;
+  payment_gateway: string;
   status: "PENDING" | "COMPLETED" | "FAILED";
 }
 

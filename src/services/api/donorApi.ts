@@ -2,10 +2,10 @@ import { apiSlice } from "./apiSlice";
 import { APIResponse } from "../../types";
 
 export interface ESGReport {
-  total_volume_liters: number;
-  co2_offset_kg: number;
-  total_earnings: number;
-  pickup_count: number;
+  total_volume: number;
+  co2_offset: number;
+  money_earned: number;
+  pickups: number;
   period_months: number;
 }
 
